@@ -1,0 +1,3779 @@
+<?xml version="1.0" encoding="utf-8" ?>
+
+<protocolConfig>
+  <!--========================XML修改记录==========================
+  2021.3.29
+  为了适配4880协议，将遥信温度告警保护状态，高低字节互换。
+  去除遥信中的故障协议。
+  2021.4.16
+  遥控中添加均衡控制，用于测试均衡。
+  2021.4.21
+  在参数中增加限流启动电流（在限流参数后）和限流打开关闭控制位（在位参数的其它项中，放在主动限流开关后）。
+  在全部参数上传中，增加限流启动电流。
+  由于参数增加，序列号位置发生变化，下载序列号由78更换为82.
+  2021.5.12
+  在显示开关参数中增加第三位，用来选择LCD型号，使能选择RW1063,不使能默认型号。
+  修正限流电流校准bug，限流电流校准指令应该是8，发成了1（电流校准），并且发送数据长度8，实际上2个字节。
+  2021.5.19
+  将历史记录中的41修改为保险丝断开，42为反接保护
+  2021.9.22
+  将其它参数设置中的间歇式充电改为限流模式，增加防盗打开；
+  增加历史记录中的防盗记录43；
+  2021.10.16
+  修改参数设置中的上限、下限范围，使设置参数不受限。
+  2021.10.9
+  修改操作员、技术员、管理员的相关权限
+  删除参数界面-》数值页面-》每个数值的范围，即MaxValue和MinValue
+  删除校准界面-》校准数值的范围，即MaxValue和MinValue
+  增加了参数界面的全部参数的下载-》即下载其它参数的全部参数
+  2021.10.26
+  校准界面在xml 中参数添加UpLoadName或DownLoadName可修改按钮名称，不加则为原来名称；
+  2021.12.4
+  增加全部参数下载中的16进制控制位；
+  合并协议切换和防盗告警设置在校准界面下栏；
+  增加保险丝电压，与铁塔的BMS对齐；
+  2021.12.22
+  在参数中将MOS过压告警位置修改为掉电电压
+  在其它参数全部上传下载中将备用参数修改为掉电电压；
+  增加掉电历史记录。
+  2022.3.22
+  修改BMS sn和PACK sn为20位
+  2022.3.30
+  历史记录增加电池故障恢复标签
+  2022.5.13
+  开关参数->其它中增加陀螺仪检测开关，打开后上电检测陀螺仪是否正常，如果故障会报盗窃告警。
+  2022.5.15
+  增加陀螺仪测试遥控
+  2022.5.19
+  在开关参数->显示内增加Relay_Control，用于定义继电器输出类型，不勾选为常规保护报警，勾选
+  为充电允许、放电允许。
+  2022.9.08
+  增加温度差异保护使能位，
+  增加温度差异保护标志位，
+  增加温度差异保护和保护恢复参数，
+  增加温度差异保护和保护恢复记录。
+  增加MOS过温告警控制位
+  去除陀螺仪检测
+  2022.9.9
+  去除继电器用途切换位控制
+  2022.9.12
+  参数中增加MOS过温告警温度，并将温度过温告警和告警恢复放在MOS保护温度之前。
+  2022.9.13
+  将下载序列号的参数指针由82修改为85，因为增加了3个参数，序列号位置后移3.
+  2022.9.19
+  在位控制参数的其它参数项增加主机控制从机充电的标志，名称为：从机充电控制；
+  2022.11.8
+  校准界面增加了硬件版本号读取、下载
+  2022.11.28
+  参数界面 开关参数 显示：增加bit3：MOS故障干接点使能
+  参数界面 数值参数 电流：增加充电二级过流保护：分辨率1A；
+				          增加充电二级过流保护延时：分辨率0.01S；
+				          增加充电倍率：分辨率0.1C；
+				          增加放电倍率：分辨率0.1C；
+	                电池容量：增加放电深度SOC,	分辨率1%；
+					          增加放电恢复SOC，分辨率1%；
+                    自学习容量
+  全部参数 	增加   充电二级过流保护：分辨率1A；
+				   充电二级过流保护延时：分辨率0.01S；
+				   充电倍率：分辨率0.1C，
+				   放电倍率：分辨率0.1C，
+				   放电深度SOC,	分辨率1%；
+				   放电恢复SOC，分辨率1%；
+           自学习容量
+2022.12.12
+参数->开关参数->其他参数增加bit7->主机保护或使能，使能后从机任一保护都使能；
+  -->
+  <!--========================文件标识=Protocol==========================-->
+  <filetype>Protocol</filetype>
+
+  <!--========================基本设定===========================-->
+  <basicConfig>
+    <protocolName>BMS01-XXXX</protocolName>
+    <protocolVersion>2.6</protocolVersion>
+
+    <ignoreCheckRTN>0</ignoreCheckRTN>
+    <ignoreCheckLEN>0</ignoreCheckLEN>
+
+    <freshMode>Continuous</freshMode>   <!--连续 / 交错-->
+    <freshDuty>2</freshDuty>
+
+	<passWord>999</passWord>
+	<baudRate>9600</baudRate>
+	<!--温度转换需加减的值-->
+	<temperCount>2731</temperCount>
+	<packNums>31</packNums>
+	<packStartID>1</packStartID>
+	<showCellNums>15</showCellNums>
+	<!--主界面总数据对应名称，需与后面遥测中<其它> 对应-->
+	<batVoltName>Pack_TTL_Voltage</batVoltName>
+	<batAmpName></batAmpName>
+	<batDHGCurName>CHG/DISC Current</batDHGCurName>
+	<RemainCapName>Remain Capacity</RemainCapName>
+	<batCapName>Pack Capacity</batCapName>
+	<!--校准参数分类名称显示-->
+	<CalibCurVolName>Volt/Curr</CalibCurVolName>
+	<CalibCapName>Pack Capacity</CalibCapName>
+	<CalibOtherName>Others</CalibOtherName>
+	<!--数值参数分类名称，需与后面遥调中int_para name对应-->
+	<intParaVolName>Cell Volt</intParaVolName>
+	<intParaTVolName>Pack_TTL_Voltage</intParaTVolName>
+	<intParaCTmpName>CHG Temp</intParaCTmpName>
+	<intParaDCTmpName>DISC Temp</intParaDCTmpName>
+	<intParaATmpName>Ambient Temp</intParaATmpName>
+	<intParaOTmpName>Other Temp</intParaOTmpName>
+	<intParaCurName>Current</intParaCurName>
+	<intParaCapName>Pack Capacity</intParaCapName>
+	<intParaBalName>Balance</intParaBalName>
+	<!--开关参数分类名称，需与后面遥调中bit_para name对应-->
+	<swhParaVolName>Voltage</swhParaVolName>
+	<swhParaCurName>Current</swhParaCurName>
+	<swhParaTmpName>Temp</swhParaTmpName>
+	<swhParaBalName>Balance</swhParaBalName>
+	<swhParaShowName>Display</swhParaShowName>
+	<!-- <cellTmprPreName>
+	</cellTmprPreName>-->
+	<!--其它参数“另存为”按钮定义，1：显示，0：关闭-->
+	<otherParaSaveAsflag>1</otherParaSaveAsflag>
+
+    <!-- 摄氏度 / ℃ / 绝对温度 / K  /华氏温度 / F -->
+    <protocolMeterTmprType>K</protocolMeterTmprType>
+    <protocolParaTmprType>K</protocolParaTmprType>
+
+  </basicConfig>
+  <!--=============协议固定格式 定义===========================-->
+  <fixed_config>
+	 <!--16进制命令-->
+	 <SOI>~</SOI>
+	 <CID1>46</CID1>
+	 <INFO>HexChar</INFO>
+  </fixed_config>
+  <!--===============CID2命令返回定义===========================-->
+  <CID2_rtn_Group>
+     <CID2rtnNode>
+       <Name>Comm Normal Response</Name>      　　　
+       <Type>Normal</Type>
+       <ByteIndex>0</ByteIndex>
+     </CID2rtnNode>
+     <CID2rtnNode>
+       <Name>Protocol Version Error</Name>      　　　
+       <Type>Error</Type>
+       <ByteIndex>1</ByteIndex>
+     </CID2rtnNode>
+     <CID2rtnNode>
+       <Name>Sum Check Error</Name>      　　　
+       <Type>Error</Type>
+       <ByteIndex>2</ByteIndex>
+     </CID2rtnNode>
+     <CID2rtnNode>
+       <Name>Length Check Error</Name>      　　　
+       <Type>Error</Type>
+       <ByteIndex>3</ByteIndex>
+     </CID2rtnNode>
+     <CID2rtnNode>
+       <Name>Order Error Unsupported</Name>      　　　
+       <Type>Error</Type>
+       <ByteIndex>4</ByteIndex>
+     </CID2rtnNode>
+     <CID2rtnNode>
+       <Name>Data Format Error</Name>      　　　
+       <Type>Error</Type>
+       <ByteIndex>5</ByteIndex>
+     </CID2rtnNode>
+     <CID2rtnNode>
+       <Name>Invalid Data Setting</Name>      　　　
+       <Type>Error</Type>
+       <ByteIndex>6</ByteIndex>
+     </CID2rtnNode>
+     <CID2rtnNode>
+       <Name>Addressing No. Error</Name>      　　　
+       <Type>Error</Type>
+       <ByteIndex>7</ByteIndex>
+     </CID2rtnNode>
+     <CID2rtnNode>
+       <Name>Storage Peripheral Error</Name>      　　　
+       <Type>Error</Type>
+       <ByteIndex>8</ByteIndex>
+     </CID2rtnNode>
+  </CID2_rtn_Group>
+<!--=============初始化IAP 定义===========================-->
+ <init_iap>
+  <sendData_Block>
+   <limit>011</limit>
+   <Name>Initialize IAP</Name>      　　　
+   <Type>upLoad</Type>   
+   <!--cmd 16进制命令-->
+   <CID2>AA</CID2>
+   <infoData>string</infoData>
+  </sendData_Block>
+ </init_iap>
+<!--=============通讯协议版本号 定义===========================-->
+  <ver_Group>
+   <sendData_Block>
+       <Name>Obtain Protocol Version No.</Name>      　　　
+       <Type>upLoad</Type>
+       <!--cmd 16进制命令-->
+       <CID2>4F</CID2>
+   </sendData_Block>
+  </ver_Group>
+<!--=============设备厂商信息 定义===========================-->
+  <factory_Group>
+   <sendData_Block>
+       <Name>Obtain MFG Info</Name>      　　　
+       <Type>upLoad</Type>
+       <!--cmd 16进制命令-->
+	   <CID2>51</CID2>
+   </sendData_Block>
+   <factory_Block>
+	   <Name>Component</Name>      　　　
+	   <ByteNum>10</ByteNum>
+   </factory_Block>
+   <factory_Block>
+       <Name>Software Version</Name>      　　　
+       <ByteNum>2</ByteNum>
+   </factory_Block>
+   <factory_Block>
+       <Name>Product</Name>      　　　
+       <ByteNum>20</ByteNum>
+   </factory_Block>
+  </factory_Group>
+  <!--===============遥测定义===========================-->
+  <teleMeter_Group>
+    <!--=========info内容:infoGroup\infoId\infoType\infoData========================-->
+    <sendData_Block>
+        <Name>Obtain Remote Measure Info</Name>      　　　
+        <Type>upLoad</Type>
+        <!--cmd 16进制命令-->
+		<CID2>42</CID2>
+        <infoGroup>1</infoGroup>
+    </sendData_Block>
+	<!--================电压============================-->
+
+    <teleMeter_Block>
+
+      <NumFieldEnable>True</NumFieldEnable>
+      <teleMeterType>Cell</teleMeterType>
+
+      <teleMeterNode>
+        <Name>Cell 01</Name>    　
+        <ByteNum>2</ByteNum>
+        <UnitName>V</UnitName>
+        <Scale>0.001</Scale>
+      </teleMeterNode>　
+      <teleMeterNode>
+        <Name>Cell 02</Name>    　
+        <ByteNum>2</ByteNum>
+        <UnitName>V</UnitName>
+        <Scale>0.001</Scale>
+      </teleMeterNode>　
+      <teleMeterNode>
+        <Name>Cell 03</Name>    　
+        <ByteNum>2</ByteNum>
+        <UnitName>V</UnitName>
+        <Scale>0.001</Scale>
+      </teleMeterNode>　
+      <teleMeterNode>
+        <Name>Cell 04</Name>    　
+        <ByteNum>2</ByteNum>
+        <UnitName>V</UnitName>
+        <Scale>0.001</Scale>
+      </teleMeterNode>　
+      <teleMeterNode>
+        <Name>Cell 05</Name>    　
+        <ByteNum>2</ByteNum>
+        <UnitName>V</UnitName>
+        <Scale>0.001</Scale>
+      </teleMeterNode>　
+      <teleMeterNode>
+        <Name>Cell 06</Name>    　
+        <ByteNum>2</ByteNum>
+        <UnitName>V</UnitName>
+        <Scale>0.001</Scale>
+      </teleMeterNode>　
+      <teleMeterNode>
+        <Name>Cell 07</Name>    　
+        <ByteNum>2</ByteNum>
+        <UnitName>V</UnitName>
+        <Scale>0.001</Scale>
+      </teleMeterNode>　
+      <teleMeterNode>
+        <Name>Cell 08</Name>    　
+        <ByteNum>2</ByteNum>
+        <UnitName>V</UnitName>
+        <Scale>0.001</Scale>
+      </teleMeterNode>　
+      <teleMeterNode>
+        <Name>Cell 09</Name>    　
+        <ByteNum>2</ByteNum>
+        <UnitName>V</UnitName>
+        <Scale>0.001</Scale>
+      </teleMeterNode>　
+      <teleMeterNode>
+        <Name>Cell 10</Name>    　
+        <ByteNum>2</ByteNum>
+        <UnitName>V</UnitName>
+        <Scale>0.001</Scale>
+      </teleMeterNode>　
+      <teleMeterNode>
+        <Name>Cell 11</Name>    　
+        <ByteNum>2</ByteNum>
+        <UnitName>V</UnitName>
+        <Scale>0.001</Scale>
+      </teleMeterNode>　
+      <teleMeterNode>
+        <Name>Cell 12</Name>    　
+        <ByteNum>2</ByteNum>
+        <UnitName>V</UnitName>
+        <Scale>0.001</Scale>
+      </teleMeterNode>　
+      <teleMeterNode>
+        <Name>Cell 13</Name>    　
+        <ByteNum>2</ByteNum>
+        <UnitName>V</UnitName>
+        <Scale>0.001</Scale>
+      </teleMeterNode>　
+      <teleMeterNode>
+        <Name>Cell 14</Name>    　
+        <ByteNum>2</ByteNum>
+        <UnitName>V</UnitName>
+        <Scale>0.001</Scale>
+      </teleMeterNode>　
+      <teleMeterNode>
+        <Name>Cell 15</Name>    　
+        <ByteNum>2</ByteNum>
+        <UnitName>V</UnitName>
+        <Scale>0.001</Scale>
+      </teleMeterNode>　
+      <teleMeterNode>
+        <Name>Cell 16</Name>    　
+        <ByteNum>2</ByteNum>
+        <UnitName>V</UnitName>
+        <Scale>0.001</Scale>
+      </teleMeterNode>　
+    </teleMeter_Block>
+    <!--================温度============================-->
+
+    <teleMeter_Block>
+
+      <NumFieldEnable>True</NumFieldEnable>
+      <teleMeterType>Other</teleMeterType>
+
+      <teleMeterNode>
+        <Name>Pack Temp 1</Name>
+        <ByteNum>2</ByteNum>
+        <UnitName>℃</UnitName>
+        <!-- 摄氏度 / ℃ / 绝对温度 / K  /华氏温度 / F -->
+        <Scale>0.1</Scale>
+      </teleMeterNode>
+      <teleMeterNode>
+        <Name>Pack Temp 2</Name>
+        <ByteNum>2</ByteNum>
+        <UnitName>℃</UnitName>
+        <Scale>0.1</Scale>
+      </teleMeterNode>
+      <teleMeterNode>
+        <Name>Pack Temp 3</Name>
+        <ByteNum>2</ByteNum>
+        <UnitName>℃</UnitName>
+        <Scale>0.1</Scale>
+      </teleMeterNode>　　　
+      <teleMeterNode>
+        <Name>Pack Temp 4</Name>
+        <ByteNum>2</ByteNum>
+        <UnitName>℃</UnitName>
+        <Scale>0.1</Scale>
+      </teleMeterNode>
+      <teleMeterNode>
+        <Name>Ambient Temp</Name>
+        <ByteNum>2</ByteNum>
+        <UnitName>℃</UnitName>
+        <Scale>0.1</Scale>
+      </teleMeterNode>
+      <teleMeterNode>
+        <Name>MOS Temp</Name>
+        <ByteNum>2</ByteNum>
+        <UnitName>℃</UnitName>
+        <!-- 摄氏度 / ℃ / 绝对温度 / K  /华氏温度 / F -->
+        <Scale>0.1</Scale>
+      </teleMeterNode>　　
+    </teleMeter_Block>
+    <!--================其它============================-->
+    <teleMeter_Block>
+      <NumFieldEnable>False</NumFieldEnable>
+      <teleMeterType>Other</teleMeterType>
+
+      <teleMeterNode>
+        <Name>CHG/DISC Current</Name>
+        <ByteNum>2</ByteNum>
+        <UnitName>A</UnitName>
+        <Scale>0.01</Scale>
+      </teleMeterNode>
+      <teleMeterNode>
+        <Name>Pack_TTL_Voltage</Name>
+        <ByteNum>2</ByteNum>
+        <UnitName>V</UnitName>
+        <Scale>0.01</Scale>
+      </teleMeterNode>
+      <teleMeterNode>
+        <Name>Remain Capacity</Name>
+        <ByteNum>2</ByteNum>
+        <UnitName>Ah</UnitName>
+        <Scale>0.01</Scale>
+      </teleMeterNode>
+	</teleMeter_Block>
+	<!--================其它============================-->
+	<teleMeter_Block>
+      <teleMeterNode>
+        <Name>Pack Capacity</Name>
+        <ByteNum>2</ByteNum>
+        <UnitName>Ah</UnitName>
+        <Scale>0.01</Scale>
+      </teleMeterNode>
+      <teleMeterNode>
+        <Name>Cycle times</Name>
+        <ByteNum>2</ByteNum>
+        <UnitName>Times</UnitName>
+        <Scale>1</Scale>
+      </teleMeterNode>
+      <teleMeterNode>
+        <Name>SOH</Name>
+        <ByteNum>2</ByteNum>
+        <UnitName>%</UnitName>
+        <Scale>0.01</Scale>
+      </teleMeterNode>
+      <teleMeterNode>
+        <Name>Cumulative DISC Capacity</Name>
+        <ByteNum>2</ByteNum>
+        <UnitName>Ah</UnitName>
+        <Scale>1</Scale>
+      </teleMeterNode>
+      <teleMeterNode>
+        <Name>P Terminal Volt</Name>
+        <ByteNum>2</ByteNum>
+        <UnitName>V</UnitName>
+        <Scale>0.01</Scale>
+      </teleMeterNode>
+      <teleMeterNode>
+        <Name>B+ Volt</Name>
+        <ByteNum>2</ByteNum>
+        <UnitName>V</UnitName>
+        <Scale>0.01</Scale>
+      </teleMeterNode>
+      <teleMeterNode>
+        <Name>CHG Detection Range</Name>
+        <ByteNum>2</ByteNum>
+        <UnitName>A</UnitName>
+        <Scale>1</Scale>
+      </teleMeterNode>
+      <teleMeterNode>
+        <Name>DISC Detection Range</Name>
+        <ByteNum>2</ByteNum>
+        <UnitName>A</UnitName>
+        <Scale>1</Scale>
+      </teleMeterNode>	  　　
+      <teleMeterNode>
+        <Name>Inverter protocol</Name>
+        <ByteNum>2</ByteNum>
+        <UnitName></UnitName>
+        <Scale>1</Scale>
+      </teleMeterNode>	  　　
+    </teleMeter_Block>
+  </teleMeter_Group>
+  <!--===========================遥控定义===========================-->
+  <teleControl_Group>
+	  <!--=========info内容:infoGroup\infoId(由上位机决定操作哪一个功能,直接将其对应的值转为16进制)\infoType(设置16进制命令，上位机直接读取该命令，但遥控特殊处理)\infoData ========================-->
+	  <sendData_Block>
+	   <limit>111</limit>
+	   <Name>Remote Control Order</Name>      　　　
+	   <Type>downLoad</Type>
+	   <!--cmd 16进制命令-->
+	   <CID2>45</CID2>
+	   <!--字节数-->
+	   <infoGroup>1</infoGroup>
+	   <infoId>1</infoId>
+	   <infoType>1</infoType>
+	</sendData_Block>
+
+    <teleCtrlByteNum>2</teleCtrlByteNum>
+    <teleControl>
+	  <limit>011</limit>
+      <Name>DISC Control</Name>　
+	  <ParaIndex>0</ParaIndex>
+      <Type>10-1F</Type>        <!--16进制命令,有“-”表示两种状态，前为0n命令后为0ff命令,无“-”则只有on命令-->
+    </teleControl>
+    <teleControl>
+	  <limit>011</limit>
+      <Name>CHG Control</Name>
+	  <ParaIndex>1</ParaIndex>
+      <Type>10-1F</Type>
+    </teleControl>
+    <teleControl>
+	  <limit>011</limit>
+      <Name>Limit CHG Control</Name>　
+	  <ParaIndex>2</ParaIndex>
+      <Type>10-1F</Type>
+    </teleControl>
+    <teleControl>
+	  <limit>011</limit>
+      <Name>Heating Control</Name>　
+      <ParaIndex>3</ParaIndex>
+      <Type>10-1F</Type>
+    </teleControl>
+    <teleControl>
+      <limit>111</limit>
+      <Name>System Shutdown</Name>　　
+	  <ParaIndex>4</ParaIndex>
+      <Type>00</Type>
+    </teleControl>
+    <teleControl>
+	  <limit>011</limit>
+      <Name>Bazzer</Name>　　　
+      <ByteIndex>0</ByteIndex>
+      <BitIndex>5</BitIndex>
+      <Type>OnOff</Type>
+    </teleControl>
+    <!--teleControl>
+	  <limit>011</limit>
+      <Name>PreCHG Control</Name>　　　
+	  <ParaIndex>6</ParaIndex>
+      <Type>10-1F</Type>
+    </teleControl>
+    <teleControl>
+	  <limit>011</limit>
+      <Name>Gyro Test</Name>　　　
+      <BitIndex>7</BitIndex>
+      <Type>OnOff</Type>
+    </teleControl>	
+    <teleControl>
+      <Name>Clear Cycle Times</Name>　　　
+      <ByteIndex>0</ByteIndex>
+      <BitIndex>5</BitIndex>
+      <Type>Simple</Type>
+    </teleControl>
+    <teleControl>
+      <Name>Bazzer</Name>　　　
+      <ByteIndex>0</ByteIndex>
+      <BitIndex>6</BitIndex>
+      <Type>OnOff</Type>
+    </teleControl>
+    <teleControl>
+      <Name>Heating Switch</Name>
+      <ByteIndex>0</ByteIndex>
+      <BitIndex>7</BitIndex>
+      <Type>OnOff</Type>
+    </teleControl>-->
+  </teleControl_Group>
+  <!--===========================遥信定义===========================-->
+  <teleSignal_Group>
+	  <!--=========info内容:infoGroup\infoId\infoType\infoData========================-->
+	<sendData_Block>
+	  <Name>Obtain Remote Sign Data</Name>      　　　
+	  <Type>upLoad</Type>
+	  <!--cmd 16进制命令-->
+	  <CID2>44</CID2>
+	  <infoGroup>1</infoGroup>
+	</sendData_Block>
+    <!--=================电压===========================-->
+    <teleSignal_block>
+      <NumFieldEnable>True</NumFieldEnable>
+      <SignalType>GB_Byte</SignalType>
+
+      <teleSignalGB>
+        <Name>Cell 01</Name>      　　　
+        <Type>Protect</Type>
+        <LinkTeleMeterName>Cell 01</LinkTeleMeterName>
+      </teleSignalGB>
+		
+      <teleSignalGB>
+        <Name>Cell 02</Name>      　　　
+        <Type>Protect</Type>
+        <LinkTeleMeterName>Cell 02</LinkTeleMeterName>
+      </teleSignalGB>
+
+      <teleSignalGB>
+        <Name>Cell 03</Name>      　　　
+        <Type>Protect</Type>
+        <LinkTeleMeterName>Cell 03</LinkTeleMeterName>
+      </teleSignalGB>
+
+      <teleSignalGB>
+        <Name>Cell 04</Name>      　　　
+        <Type>Protect</Type>
+        <LinkTeleMeterName>Cell 04</LinkTeleMeterName>
+      </teleSignalGB>
+
+      <teleSignalGB>
+        <Name>Cell 05</Name>      　　　
+        <Type>Protect</Type>
+        <LinkTeleMeterName>Cell 05</LinkTeleMeterName>
+      </teleSignalGB>
+
+      <teleSignalGB>
+        <Name>Cell 06</Name>      　　　
+        <Type>Protect</Type>
+        <LinkTeleMeterName>Cell 06</LinkTeleMeterName>
+      </teleSignalGB>
+
+      <teleSignalGB>
+        <Name>Cell 07</Name>      　　　
+        <Type>Protect</Type>
+        <LinkTeleMeterName>Cell 07</LinkTeleMeterName>
+      </teleSignalGB>
+
+      <teleSignalGB>
+        <Name>Cell 08</Name>      　　　
+        <Type>Protect</Type>
+        <LinkTeleMeterName>Cell 08</LinkTeleMeterName>
+      </teleSignalGB>
+
+      <teleSignalGB>
+        <Name>Cell 09</Name>      　　　
+        <Type>Protect</Type>
+        <LinkTeleMeterName>Cell 09</LinkTeleMeterName>
+      </teleSignalGB>
+
+      <teleSignalGB>
+        <Name>Cell 10</Name>      　　　
+        <Type>Protect</Type>
+        <LinkTeleMeterName>Cell 10</LinkTeleMeterName>
+      </teleSignalGB>
+
+      <teleSignalGB>
+        <Name>Cell 11</Name>      　　　
+        <Type>Protect</Type>
+        <LinkTeleMeterName>Cell 11</LinkTeleMeterName>
+      </teleSignalGB>
+
+      <teleSignalGB>
+        <Name>Cell 12</Name>      　　　
+        <Type>Protect</Type>
+        <LinkTeleMeterName>Cell 12</LinkTeleMeterName>
+      </teleSignalGB>
+
+      <teleSignalGB>
+        <Name>Cell 13</Name>      　　　
+        <Type>Protect</Type>
+        <LinkTeleMeterName>Cell 13</LinkTeleMeterName>
+      </teleSignalGB>
+
+      <teleSignalGB>
+        <Name>Cell 14</Name>      　　　
+        <Type>Protect</Type>
+        <LinkTeleMeterName>Cell 14</LinkTeleMeterName>
+      </teleSignalGB>
+
+      <teleSignalGB>
+        <Name>Cell 15</Name>      　　　
+        <Type>Protect</Type>
+        <LinkTeleMeterName>Cell 15</LinkTeleMeterName>
+      </teleSignalGB>
+
+      <teleSignalGB>
+        <Name>Cell 16</Name>      　　　
+        <Type>Protect</Type>
+        <LinkTeleMeterName>Cell 16</LinkTeleMeterName>
+      </teleSignalGB>
+    </teleSignal_block>
+    <!--=================温度===========================-->
+    <teleSignal_block>
+
+      <NumFieldEnable>True</NumFieldEnable>
+      <SignalType>GB_Byte</SignalType>
+
+      <teleSignalGB>
+        <Name>Pack Temp 1</Name>      　　　
+        <Type>Protect</Type>
+        <LinkTeleMeterName>Pack Temp 1</LinkTeleMeterName>
+      </teleSignalGB>
+
+      <teleSignalGB>
+        <Name>Pack Temp 2</Name>      　　　
+        <Type>Protect</Type>
+        <LinkTeleMeterName>Pack Temp 2</LinkTeleMeterName>
+      </teleSignalGB>
+
+      <teleSignalGB>
+        <Name>Pack Temp 3</Name>      　　　
+        <Type>Protect</Type>
+        <LinkTeleMeterName>Pack Temp 3</LinkTeleMeterName>
+      </teleSignalGB>
+
+      <teleSignalGB>
+        <Name>Pack Temp 4</Name>      　　　
+        <Type>Protect</Type>
+        <LinkTeleMeterName>Pack Temp 4</LinkTeleMeterName>
+      </teleSignalGB>
+
+      <teleSignalGB>
+        <Name>Ambient Temp</Name>      　　　
+        <Type>Protect</Type>
+        <LinkTeleMeterName>Ambient Temp</LinkTeleMeterName>
+      </teleSignalGB>
+
+      <teleSignalGB>
+        <Name>MOS Temp</Name>      　　　
+        <Type>Protect</Type>
+        <LinkTeleMeterName>MOS Temp</LinkTeleMeterName>
+      </teleSignalGB>
+    </teleSignal_block>
+
+    <!--=================其它===========================-->
+    <teleSignal_block>
+
+      <NumFieldEnable>False</NumFieldEnable>
+      <SignalType>GB_Byte</SignalType>
+
+      <teleSignalGB>
+        <Name>CHG/DISC Current</Name>      　　　
+        <Type>Protect</Type>
+        <LinkTeleMeterName>CHG/DISC Current</LinkTeleMeterName>
+      </teleSignalGB>
+
+      <teleSignalGB>
+        <Name>Pack_TTL_Voltage</Name>      　　　
+        <Type>Protect</Type>
+        <LinkTeleMeterName>Pack_TTL_Voltage</LinkTeleMeterName>
+      </teleSignalGB>
+    </teleSignal_block>
+    <!--================位信号===========================-->
+    <teleSignal_block>
+
+      <!--<teleSignalByteNumField>True</teleSignalByteNumField>
+      <teleSignalByteNum>7</teleSignalByteNum>-->
+
+      <NumFieldEnable>True</NumFieldEnable>
+      <SignalType>Ext_Bit</SignalType>
+      <ByteNumAdjust>-1</ByteNumAdjust>
+
+      <teleSignal>
+        <Name>Balance Module On</Name>      　　　
+        <Type>Normal</Type>
+        <ByteIndex>0</ByteIndex>
+        <BitIndex>0</BitIndex>
+		<linkTeleCtrlName>Balance Control</linkTeleCtrlName>
+      </teleSignal>
+      <teleSignal>
+        <Name>Static Balance Indication</Name>      　　　
+        <Type>Normal</Type>
+        <ByteIndex>0</ByteIndex>
+        <BitIndex>1</BitIndex>
+      </teleSignal>
+      <teleSignal>
+        <Name>Static Balance Timeout</Name>      　　　
+        <Type>Protect</Type>
+        <ByteIndex>0</ByteIndex>
+        <BitIndex>2</BitIndex>
+      </teleSignal>
+      <teleSignal>
+        <Name>Balance Hightemp Stop</Name>      　　　
+        <Type></Type>
+        <ByteIndex>0</ByteIndex>
+        <BitIndex>3</BitIndex>
+      </teleSignal>
+      <teleSignal>
+        <Name>Cell Failure Alarm</Name>      　　　
+        <Type>Protect</Type>
+        <ByteIndex>0</ByteIndex>
+        <BitIndex>4</BitIndex>
+      </teleSignal>
+      <teleSignal>
+        <Name>Fuse Open</Name>      　　　
+        <Type>Protect</Type>
+        <ByteIndex>0</ByteIndex>
+        <BitIndex>5</BitIndex>
+      </teleSignal>
+      <teleSignal>
+        <Name>Cell Overvolt Alarm</Name>      　　　
+        <Type>Warn</Type>
+        <ByteIndex>1</ByteIndex>
+        <BitIndex>0</BitIndex>
+      </teleSignal>
+      <teleSignal>
+        <Name>Cell Overvolt Protect</Name>      　　　
+        <Type>Protect</Type>
+        <ByteIndex>1</ByteIndex>
+        <BitIndex>1</BitIndex>
+      </teleSignal>
+      <teleSignal>
+        <Name>Cell Undervolt Alarm</Name>      　　　
+        <Type>Warn</Type>
+        <ByteIndex>1</ByteIndex>
+        <BitIndex>2</BitIndex>
+      </teleSignal>
+      <teleSignal>
+        <Name>Cell Undervolt Protect</Name>      　　　
+        <Type>Protect</Type>
+        <ByteIndex>1</ByteIndex>
+        <BitIndex>3</BitIndex>
+      </teleSignal>
+      <teleSignal>
+        <Name>Pack Overvolt Alarm</Name>      　　　
+        <Type>Warn</Type>
+        <ByteIndex>1</ByteIndex>
+        <BitIndex>4</BitIndex>
+      </teleSignal>
+      <teleSignal>
+        <Name>Pack Overvolt Protect</Name>      　　　
+        <Type>Protect</Type>
+        <ByteIndex>1</ByteIndex>
+        <BitIndex>5</BitIndex>
+      </teleSignal>
+      <teleSignal>
+        <Name>Pack Undervolt Alarm</Name>      　　　
+        <Type>Warn</Type>
+        <ByteIndex>1</ByteIndex>
+        <BitIndex>6</BitIndex>
+      </teleSignal>
+      <teleSignal>
+        <Name>Pack Undervolt Protect</Name>      　　　
+        <Type>Protect</Type>
+        <ByteIndex>1</ByteIndex>
+        <BitIndex>7</BitIndex>
+      </teleSignal>
+      <teleSignal>
+        <Name>Ambient Hightemp Alarm</Name>      　　　
+        <Type>Warn</Type>
+        <ByteIndex>2</ByteIndex>
+        <BitIndex>0</BitIndex>
+      </teleSignal>
+      <teleSignal>
+        <Name>Ambient Hightemp Protect</Name>      　　　
+        <Type>Protect</Type>
+        <ByteIndex>2</ByteIndex>
+        <BitIndex>1</BitIndex>
+      </teleSignal>
+      <teleSignal>
+        <Name>Ambient Lowtemp Alarm</Name>      　　　
+        <Type>Warn</Type>
+        <ByteIndex>2</ByteIndex>
+        <BitIndex>2</BitIndex>
+      </teleSignal>
+      <teleSignal>
+        <Name>Ambient Lowtemp Protect</Name>      　　　
+        <Type>Protect</Type>
+        <ByteIndex>2</ByteIndex>
+        <BitIndex>3</BitIndex>
+      </teleSignal>
+      <teleSignal>
+        <Name>MOS Hightemp Protect</Name>      　　　
+        <Type>Protect</Type>
+        <ByteIndex>2</ByteIndex>
+        <BitIndex>4</BitIndex>
+      </teleSignal>
+      <teleSignal>
+        <Name>Fire Alarm</Name>      　　　
+        <Type>Protect</Type>
+        <ByteIndex>2</ByteIndex>
+        <BitIndex>5</BitIndex>
+      </teleSignal>
+      <teleSignal>
+        <Name>MOS Hightemp Alarm</Name>      　　　
+        <Type>Warn</Type>
+        <ByteIndex>2</ByteIndex>
+        <BitIndex>6</BitIndex>
+      </teleSignal>
+      <teleSignal>
+        <Name>Temp Diff Protect</Name>      　　　
+        <Type>Protect</Type>
+        <ByteIndex>2</ByteIndex>
+        <BitIndex>7</BitIndex>
+      </teleSignal>	  
+      <teleSignal>
+        <Name>CHG Hightemp Alarm</Name>      　　　
+        <Type>Warn</Type>
+        <ByteIndex>3</ByteIndex>
+        <BitIndex>0</BitIndex>
+      </teleSignal>
+      <teleSignal>
+        <Name>CHG Hightemp Protect</Name>      　　　
+        <Type>Protect</Type>
+        <ByteIndex>3</ByteIndex>
+        <BitIndex>1</BitIndex>
+      </teleSignal>
+      <teleSignal>
+        <Name>CHG Lowtemp Alarm</Name>      　　　
+        <Type>Warn</Type>
+        <ByteIndex>3</ByteIndex>
+        <BitIndex>2</BitIndex>
+      </teleSignal>
+      <teleSignal>
+        <Name>CHG Lowtemp Protect</Name>      　　　
+        <Type>Protect</Type>
+        <ByteIndex>3</ByteIndex>
+        <BitIndex>3</BitIndex>
+      </teleSignal>
+      <teleSignal>
+        <Name>DISC Hightemp Alarm</Name>      　　　
+        <Type>Warn</Type>
+        <ByteIndex>3</ByteIndex>
+        <BitIndex>4</BitIndex>
+      </teleSignal>
+      <teleSignal>
+        <Name>DISC Hightemp Protect</Name>      　　　
+        <Type>Protect</Type>
+        <ByteIndex>3</ByteIndex>
+        <BitIndex>5</BitIndex>
+      </teleSignal>
+      <teleSignal>
+        <Name>DISC Lowtemp Alarm</Name>      　　　
+        <Type>Warn</Type>
+        <ByteIndex>3</ByteIndex>
+        <BitIndex>6</BitIndex>
+      </teleSignal>
+      <teleSignal>
+        <Name>DISC Lowtemp Protect</Name>      　　　
+        <Type>Protect</Type>
+        <ByteIndex>3</ByteIndex>
+        <BitIndex>7</BitIndex>
+      </teleSignal>
+      <teleSignal>
+        <Name>CHG Overcurr Alarm</Name>      　　　
+        <Type>Warn</Type>
+        <ByteIndex>4</ByteIndex>
+        <BitIndex>0</BitIndex>
+      </teleSignal>
+      <teleSignal>
+        <Name>CHG Overcurr Protect</Name>      　　　
+        <Type>Protect</Type>
+        <ByteIndex>4</ByteIndex>
+        <BitIndex>1</BitIndex>
+      </teleSignal>
+      <teleSignal>
+        <Name>DISC Overcurr Alarm</Name>      　　　
+        <Type>Warn</Type>
+        <ByteIndex>4</ByteIndex>
+        <BitIndex>2</BitIndex>
+      </teleSignal>
+      <teleSignal>
+        <Name>DISC Overcurr Protect</Name>      　　　
+        <Type>Protect</Type>
+        <ByteIndex>4</ByteIndex>
+        <BitIndex>3</BitIndex>
+      </teleSignal>
+      <teleSignal>
+        <Name>DISC 2nd Overcurr Protect</Name>      　　　
+        <Type>Protect</Type>
+        <ByteIndex>4</ByteIndex>
+        <BitIndex>4</BitIndex>
+      </teleSignal>
+      <teleSignal>
+        <Name>Short Circuit Protect</Name>      　　　
+        <Type>Protect</Type>
+        <ByteIndex>4</ByteIndex>
+        <BitIndex>5</BitIndex>
+      </teleSignal>
+      <teleSignal>
+        <Name>2nd Overcurr Lock</Name>      　　　
+        <Type>Protect</Type>
+        <ByteIndex>4</ByteIndex>
+        <BitIndex>6</BitIndex>
+      </teleSignal>
+      <teleSignal>
+        <Name>Output Short Lock</Name>      　　　
+        <Type>Protect</Type>
+        <ByteIndex>4</ByteIndex>
+        <BitIndex>7</BitIndex>
+      </teleSignal>
+      <teleSignal>
+        <Name>Low SOC Alarm</Name>      　　　
+        <Type>Warn</Type>
+        <ByteIndex>5</ByteIndex>
+        <BitIndex>2</BitIndex>
+      </teleSignal>
+      <teleSignal>
+        <Name>Zero Uncalibrated</Name>      　　　
+        <Type>Warn</Type>
+        <ByteIndex>5</ByteIndex>
+        <BitIndex>3</BitIndex>
+      </teleSignal>
+      <teleSignal>
+        <Name>DISC Switch ON</Name>      　　　
+        <Type>Normal</Type>
+        <ByteIndex>6</ByteIndex>
+        <BitIndex>0</BitIndex>
+        <linkTeleCtrlName>DISC Control</linkTeleCtrlName>
+      </teleSignal>
+      <teleSignal>
+        <Name>CHG Switch ON</Name>      　　　
+        <Type>Normal</Type>
+        <ByteIndex>6</ByteIndex>
+        <BitIndex>1</BitIndex>
+        <linkTeleCtrlName>CHG Control</linkTeleCtrlName>
+      </teleSignal>
+      <teleSignal>
+        <Name>Limit CHG Switch ON</Name>      　　　
+        <Type>Normal</Type>
+        <ByteIndex>6</ByteIndex>
+        <BitIndex>2</BitIndex>
+        <linkTeleCtrlName>Limit CHG Control</linkTeleCtrlName>
+      </teleSignal>
+      <teleSignal>
+        <Name>Heating Switch ON</Name>      　　　
+        <Type>Normal</Type>
+        <ByteIndex>6</ByteIndex>
+        <BitIndex>3</BitIndex>
+        <linkTeleCtrlName>Heating Control</linkTeleCtrlName>
+      </teleSignal>
+      <teleSignal>
+        <Name>PreCHG ON</Name>      　　　
+        <Type>Normal</Type>
+        <ByteIndex>6</ByteIndex>
+        <BitIndex>4</BitIndex>
+        <linkTeleCtrlName>PreCHG Control</linkTeleCtrlName>
+      </teleSignal>
+      <teleSignal>
+        <Name>Bazzer</Name>      　　　
+        <Type>Normal</Type>
+        <ByteIndex>6</ByteIndex>
+        <BitIndex>5</BitIndex>
+        <linkTeleCtrlName>Bazzer</linkTeleCtrlName>
+      </teleSignal>	 		
+      <teleSignal>
+        <Name>Anti-theft on</Name>      　　　
+        <Type>Normal</Type>
+        <ByteIndex>6</ByteIndex>
+        <BitIndex>6</BitIndex>
+      </teleSignal>
+      <teleSignal>
+        <Name>Balance 01</Name>      　　　
+        <Type>Normal</Type>
+        <ByteIndex>7</ByteIndex>
+        <BitIndex>0</BitIndex>
+        <LinkTeleMeterName>Cell 01</LinkTeleMeterName>
+      </teleSignal>
+      <teleSignal>
+        <Name>Balance 02</Name>      　　　
+        <Type>Normal</Type>
+        <ByteIndex>7</ByteIndex>
+        <BitIndex>1</BitIndex>
+        <LinkTeleMeterName>Cell 02</LinkTeleMeterName>
+      </teleSignal>
+      <teleSignal>
+        <Name>Balance 03</Name>      　　　
+        <Type>Normal</Type>
+        <ByteIndex>7</ByteIndex>
+        <BitIndex>2</BitIndex>
+        <LinkTeleMeterName>Cell 03</LinkTeleMeterName>
+      </teleSignal>
+      <teleSignal>
+        <Name>Balance 04</Name>      　　　
+        <Type>Normal</Type>
+        <ByteIndex>7</ByteIndex>
+        <BitIndex>3</BitIndex>
+        <LinkTeleMeterName>Cell 04</LinkTeleMeterName>
+      </teleSignal>
+      <teleSignal>
+        <Name>Balance 05</Name>      　　　
+        <Type>Normal</Type>
+        <ByteIndex>7</ByteIndex>
+        <BitIndex>4</BitIndex>
+        <LinkTeleMeterName>Cell 05</LinkTeleMeterName>
+      </teleSignal>
+      <teleSignal>
+        <Name>Balance 06</Name>      　　　
+        <Type>Normal</Type>
+        <ByteIndex>7</ByteIndex>
+        <BitIndex>5</BitIndex>
+        <LinkTeleMeterName>Cell 06</LinkTeleMeterName>
+      </teleSignal>
+      <teleSignal>
+        <Name>Balance 07</Name>      　　　
+        <Type>Normal</Type>
+        <ByteIndex>7</ByteIndex>
+        <BitIndex>6</BitIndex>
+        <LinkTeleMeterName>Cell 07</LinkTeleMeterName>
+      </teleSignal>
+      <teleSignal>
+        <Name>Balance 08</Name>      　　　
+        <Type>Normal</Type>
+        <ByteIndex>7</ByteIndex>
+        <BitIndex>7</BitIndex>
+        <LinkTeleMeterName>Cell 08</LinkTeleMeterName>
+      </teleSignal>
+      <teleSignal>
+        <Name>Balance 09</Name>      　　　
+        <Type>Normal</Type>
+        <ByteIndex>8</ByteIndex>
+        <BitIndex>0</BitIndex>
+        <LinkTeleMeterName>Cell 09</LinkTeleMeterName>
+      </teleSignal>
+      <teleSignal>
+        <Name>Balance 10</Name>      　　　
+        <Type>Normal</Type>
+        <ByteIndex>8</ByteIndex>
+        <BitIndex>1</BitIndex>
+        <LinkTeleMeterName>Cell 10</LinkTeleMeterName>
+      </teleSignal>
+      <teleSignal>
+        <Name>Balance 11</Name>      　　　
+        <Type>Normal</Type>
+        <ByteIndex>8</ByteIndex>
+        <BitIndex>2</BitIndex>
+        <LinkTeleMeterName>Cell 11</LinkTeleMeterName>
+      </teleSignal>
+      <teleSignal>
+        <Name>Balance 12</Name>      　　　
+        <Type>Normal</Type>
+        <ByteIndex>8</ByteIndex>
+        <BitIndex>3</BitIndex>
+        <LinkTeleMeterName>Cell 12</LinkTeleMeterName>
+      </teleSignal>
+      <teleSignal>
+        <Name>Balance 13</Name>      　　　
+        <Type>Normal</Type>
+        <ByteIndex>8</ByteIndex>
+        <BitIndex>4</BitIndex>
+        <LinkTeleMeterName>Cell 13</LinkTeleMeterName>
+      </teleSignal>
+      <teleSignal>
+        <Name>Balance 14</Name>      　　　
+        <Type>Normal</Type>
+        <ByteIndex>8</ByteIndex>
+        <BitIndex>5</BitIndex>
+        <LinkTeleMeterName>Cell 14</LinkTeleMeterName>
+      </teleSignal>
+      <teleSignal>
+        <Name>Balance 15</Name>      　　　
+        <Type>Normal</Type>
+        <ByteIndex>8</ByteIndex>
+        <BitIndex>6</BitIndex>
+        <LinkTeleMeterName>Cell 15</LinkTeleMeterName>
+      </teleSignal>
+      <teleSignal>
+        <Name>Balance 16</Name>      　　　
+        <Type>Normal</Type>
+        <ByteIndex>8</ByteIndex>
+        <BitIndex>7</BitIndex>
+        <LinkTeleMeterName>Cell 16</LinkTeleMeterName>
+      </teleSignal>
+      <teleSignal>
+        <Name>Battery Failure</Name>      　　　
+        <Type>Protect</Type>
+        <ByteIndex>9</ByteIndex>
+        <BitIndex>0</BitIndex>
+      </teleSignal>
+      <teleSignal>
+        <Name>Temp Sensor Failure</Name>      　　　
+        <Type>Protect</Type>
+        <ByteIndex>9</ByteIndex>
+        <BitIndex>1</BitIndex>
+      </teleSignal>
+      <teleSignal>
+        <Name>Volt Sensor Failure</Name>      　　　
+        <Type>Protect</Type>
+        <ByteIndex>9</ByteIndex>
+        <BitIndex>2</BitIndex>
+      </teleSignal>
+      <teleSignal>
+        <Name>Curr Sensor Failure</Name>      　　　
+        <Type>Protect</Type>
+        <ByteIndex>9</ByteIndex>
+        <BitIndex>3</BitIndex>
+      </teleSignal>
+      <teleSignal>
+        <Name>CHG MOS Failure</Name>      　　　
+        <Type>Protect</Type>
+        <ByteIndex>9</ByteIndex>
+        <BitIndex>4</BitIndex>
+      </teleSignal>
+      <teleSignal>
+        <Name>DISC MOS Failure</Name>      　　　
+        <Type>Protect</Type>
+        <ByteIndex>9</ByteIndex>
+        <BitIndex>5</BitIndex>
+      </teleSignal>
+	  <teleSignal>
+		<Name>Reverse Conn Protect</Name>
+		<Type>Protect</Type>
+		<ByteIndex>9</ByteIndex>
+		<BitIndex>6</BitIndex>
+	  </teleSignal>
+	  <teleSignal>
+		<Name>Theft Alarm</Name>
+		<Type>Protect</Type>
+		<ByteIndex>9</ByteIndex>
+		<BitIndex>7</BitIndex>
+	  </teleSignal>
+    </teleSignal_block>
+    <!--===============工作模式===========================-->
+    <teleSignal_block>
+
+      <NumFieldEnable>False</NumFieldEnable>
+      <SignalType>Mode_Byte</SignalType>
+
+      <modeText>
+        <value>1</value>
+        <text>DISC</text>
+      </modeText>
+      <modeText>
+        <value>2</value>
+        <text>CHG</text>
+      </modeText>
+      <modeText>
+        <value>4</value>
+        <text>Floating CHG</text>
+      </modeText>
+      <modeText>
+        <value>8</value>
+        <text>Full CHG</text>
+      </modeText>
+      <modeText>
+        <value>10</value>
+        <!--16进制-->
+        <text>Standby</text>
+      </modeText>
+      <modeText>
+        <value>20</value>
+        <text>Shutdown</text>
+      </modeText>
+    </teleSignal_block>
+
+  </teleSignal_Group>
+<!--===========================遥调量命令定义===========================-->
+	<readAllpara_Group>
+		<sendData_Block>
+			<Name>Obtain Remote Adjust Data</Name>      　　　
+			<Type>upLoad</Type>
+			<!--cmd 16进制命令-->
+			<CID2>47</CID2>
+			<infoGroup>1</infoGroup>
+		</sendData_Block>
+	</readAllpara_Group>
+<!--===========================下载全部参数命令定义===========================-->
+	<setAllpara_Group>
+		<sendData_Block>
+		    <limit>000</limit>
+			<Name>Download All Param</Name>      　　　
+			<Type>downLoad</Type>
+			<!--cmd 16进制命令-->
+			<CID2>A1</CID2>
+			<infoGroup>1</infoGroup>
+			<infoData>others</infoData>
+		</sendData_Block>
+	</setAllpara_Group>
+  <!--===========================整形参数定义===========================-->
+  <int_para_Group>
+	  <sendData_Block>
+	     <limit>011</limit>
+		  <Name>Remote Setting Order</Name>      　　　
+		  <Type>downLoad</Type>
+		  <!--cmd 16进制命令-->
+		  <CID2>49</CID2>
+		  <infoGroup>1</infoGroup>
+		  <infoId>1</infoId>
+		  <infoData>value</infoData>
+	  </sendData_Block>
+	  <!--为与国标一致 以下七项int_para不能更改-->
+	  <int_para name="Cell Volt">
+		  <Name>Overvolt Alarm</Name>
+		  <UnitName>V</UnitName>
+		  <ParaIndex>0</ParaIndex>
+		  <!--16进制 80 即十进制128-->
+		  <ByteNum>2</ByteNum>
+		  <Scale>0.001</Scale>
+	  </int_para>
+
+	  <int_para name="Cell Volt">
+	      <Name>Overvolt Alarm Recover</Name>
+	      <UnitName>V</UnitName>
+	      <ParaIndex>1</ParaIndex>
+	      <!--16进制 80 即十进制128-->
+	      <ByteNum>2</ByteNum>
+	      <Scale>0.001</Scale>
+	  </int_para>
+
+	  <int_para name="Cell Volt">
+	      <Name>Undervolt Alarm Recover</Name>
+	      <UnitName>V</UnitName>
+	      <ParaIndex>2</ParaIndex>
+	      <ByteNum>2</ByteNum>
+	      <Scale>0.001</Scale>
+	  </int_para>
+
+	  <int_para name="Cell Volt">
+	      <Name>Undervolt Alarm</Name>
+	      <UnitName>V</UnitName>
+	      <ParaIndex>3</ParaIndex>
+	      <ByteNum>2</ByteNum>
+	      <Scale>0.001</Scale>
+	  </int_para>
+
+	  <int_para name="Cell Volt">
+		  <Name>Overvolt Protect</Name>
+		  <UnitName>V</UnitName>
+		  <ParaIndex>4</ParaIndex>
+		  <!--16进制 80 即十进制128-->
+		  <ByteNum>2</ByteNum>
+		  <Scale>0.001</Scale>
+	  </int_para>
+
+	  <int_para name="Cell Volt">
+		  <Name>Overvolt Protect Recover</Name>
+		  <UnitName>V</UnitName>
+		  <ParaIndex>5</ParaIndex>
+		  <!--16进制 80 即十进制128-->
+		  <ByteNum>2</ByteNum>
+		  <Scale>0.001</Scale>
+	  </int_para>
+
+	  <int_para name="Cell Volt">
+		  <Name>Undervolt Protect Recover</Name>
+		  <UnitName>V</UnitName>
+		  <ParaIndex>6</ParaIndex>
+		  <ByteNum>2</ByteNum>
+		  <Scale>0.001</Scale>
+	  </int_para>
+
+		  <!--以下int_para为用户自定义-->
+	  <int_para name="Cell Volt">
+		  <Name>Undervolt Protect</Name>
+		  <UnitName>V</UnitName>
+		  <ParaIndex>7</ParaIndex>
+		  <ByteNum>2</ByteNum>
+		  <Scale>0.001</Scale>
+	  </int_para>
+
+	  <int_para name="Cell Volt">
+		  <Name>Failure Volt Diff</Name>
+		  <UnitName>V</UnitName>
+		  <ParaIndex>8</ParaIndex>
+		  <ByteNum>2</ByteNum>
+		  <Scale>0.001</Scale>
+	  </int_para>
+
+	  <int_para name="Cell Volt">
+		  <Name>Failure Recover Volt Diff</Name>
+		  <UnitName>V</UnitName>
+		  <ParaIndex>9</ParaIndex>
+		  <ByteNum>2</ByteNum>
+		  <Scale>0.001</Scale>
+	  </int_para>
+
+	  <int_para name="Pack_TTL_Voltage">
+		  <Name>Overvolt Alarm</Name>
+		  <UnitName>V</UnitName>
+		  <ParaIndex>10</ParaIndex>
+		  <ByteNum>2</ByteNum>
+		  <Scale>0.01</Scale>
+	  </int_para>
+
+	  <int_para name="Pack_TTL_Voltage">
+		  <Name>Overvolt Alarm Recover</Name>
+		  <UnitName>V</UnitName>
+		  <ParaIndex>11</ParaIndex>
+		  <ByteNum>2</ByteNum>
+		  <Scale>0.01</Scale>
+	  </int_para>
+
+	  <int_para name="Pack_TTL_Voltage">
+		  <Name>Undervolt Alarm Recover</Name>
+		  <UnitName>V</UnitName>
+		  <ParaIndex>12</ParaIndex>
+		  <ByteNum>2</ByteNum>
+		  <Scale>0.01</Scale>
+	  </int_para>
+
+	  <int_para name="Pack_TTL_Voltage">
+		  <Name>Undervolt Alarm</Name>
+		  <UnitName>V</UnitName>
+		  <ParaIndex>13</ParaIndex>
+		  <ByteNum>2</ByteNum>
+		  <Scale>0.01</Scale>
+	  </int_para>
+
+	  <int_para name="Pack_TTL_Voltage">
+		  <Name>Overvolt Protect</Name>
+		  <UnitName>V</UnitName>
+		  <ParaIndex>14</ParaIndex>
+		  <ByteNum>2</ByteNum>
+		  <Scale>0.01</Scale>
+	  </int_para>
+
+	  <int_para name="Pack_TTL_Voltage">
+		  <Name>Overvolt Protect Recover</Name>
+		  <UnitName>V</UnitName>
+		  <ParaIndex>15</ParaIndex>
+		  <ByteNum>2</ByteNum>
+		  <Scale>0.01</Scale>
+	  </int_para>
+
+	  <int_para name="Pack_TTL_Voltage">
+		  <Name>Undervolt Protect Recover</Name>
+		  <UnitName>V</UnitName>
+		  <ParaIndex>16</ParaIndex>
+		  <ByteNum>2</ByteNum>
+		  <Scale>0.01</Scale>
+	  </int_para>
+
+	  <int_para name="Pack_TTL_Voltage">
+		  <Name>Undervolt Protect</Name>
+		  <UnitName>V</UnitName>
+		  <ParaIndex>17</ParaIndex>
+		  <ByteNum>2</ByteNum>
+		  <Scale>0.01</Scale>
+	  </int_para>
+	  <int_para name="Other param">
+		  <Name>Pack Cell number</Name>
+		  <UnitName>String</UnitName>
+		  <ParaIndex>18</ParaIndex>
+		  <ByteNum>2</ByteNum>
+		  <Scale>1</Scale>
+	  </int_para>
+	  <int_para name="CHG Temp">
+		  <Name>Hightemp Alarm</Name>
+		  <UnitName>℃</UnitName>
+		  <ParaIndex>19</ParaIndex>
+		  <ByteNum>2</ByteNum>
+		  <Scale>0.1</Scale>
+	  </int_para>
+
+	  <int_para name="CHG Temp">
+		  <Name>Hightemp Alarm Recover</Name>
+		  <UnitName>℃</UnitName>
+		  <ParaIndex>20</ParaIndex>
+		  <ByteNum>2</ByteNum>
+		  <Scale>0.1</Scale>
+	  </int_para>
+
+	  <int_para name="CHG Temp">
+		  <Name>Lowtemp Alarm Recover</Name>
+		  <UnitName>℃</UnitName>
+		  <ParaIndex>21</ParaIndex>
+		  <ByteNum>2</ByteNum>
+		  <Scale>0.1</Scale>
+	  </int_para>
+
+	  <int_para name="CHG Temp">
+		  <Name>Lowtemp Alarm</Name>
+		  <UnitName>℃</UnitName>
+		  <ParaIndex>22</ParaIndex>
+		  <ByteNum>2</ByteNum>
+		  <Scale>0.1</Scale>
+	  </int_para>
+
+	  <int_para name="CHG Temp">
+		  <Name>Hightemp Protect</Name>
+		  <UnitName>℃</UnitName>
+		  <ParaIndex>23</ParaIndex>
+		  <ByteNum>2</ByteNum>
+		  <Scale>0.1</Scale>
+	  </int_para>
+
+	  <int_para name="CHG Temp">
+		  <Name>Hightemp Protect Recover</Name>
+		  <UnitName>℃</UnitName>
+		  <ParaIndex>24</ParaIndex>
+		  <ByteNum>2</ByteNum>
+		  <Scale>0.1</Scale>
+	  </int_para>
+
+	  <int_para name="CHG Temp">
+		  <Name>Lowtemp Protect Recover</Name>
+		  <UnitName>℃</UnitName>
+		  <ParaIndex>25</ParaIndex>
+		  <ByteNum>2</ByteNum>
+		  <Scale>0.1</Scale>
+	  </int_para>
+
+	  <int_para name="CHG Temp">
+		  <Name>Lowtemp Protect</Name>
+		  <UnitName>℃</UnitName>
+		  <ParaIndex>26</ParaIndex>
+		  <ByteNum>2</ByteNum>
+		  <Scale>0.1</Scale>
+	  </int_para>
+
+	  <int_para name="DISC Temp">
+          <Name>Hightemp Alarm</Name>
+          <UnitName>℃</UnitName>
+          <ParaIndex>27</ParaIndex>
+          <ByteNum>2</ByteNum>
+          <Scale>0.1</Scale>
+      </int_para>
+
+	  <int_para name="DISC Temp">
+          <Name>Hightemp Alarm Recover</Name>
+          <UnitName>℃</UnitName>
+          <ParaIndex>28</ParaIndex>
+          <ByteNum>2</ByteNum>
+          <Scale>0.1</Scale>
+      </int_para>
+
+	  <int_para name="DISC Temp">
+          <Name>Lowtemp Alarm Recover</Name>
+          <UnitName>℃</UnitName>
+          <ParaIndex>29</ParaIndex>
+          <ByteNum>2</ByteNum>
+          <Scale>0.1</Scale>
+      </int_para>
+
+	  <int_para name="DISC Temp">
+          <Name>Lowtemp Alarm</Name>
+          <UnitName>℃</UnitName>
+          <ParaIndex>30</ParaIndex>
+          <ByteNum>2</ByteNum>
+          <Scale>0.1</Scale>
+      </int_para>
+
+	  <int_para name="DISC Temp">
+          <Name>Hightemp Protect</Name>
+          <UnitName>℃</UnitName>
+          <ParaIndex>31</ParaIndex>
+          <ByteNum>2</ByteNum>
+          <Scale>0.1</Scale>
+      </int_para>
+
+	  <int_para name="DISC Temp">
+          <Name>Hightemp Protect Recover</Name>
+          <UnitName>℃</UnitName>
+          <ParaIndex>32</ParaIndex>
+          <ByteNum>2</ByteNum>
+          <Scale>0.1</Scale>
+      </int_para>
+
+	  <int_para name="DISC Temp">
+          <Name>Lowtemp Protect Recover</Name>
+          <UnitName>℃</UnitName>
+          <ParaIndex>33</ParaIndex>
+          <ByteNum>2</ByteNum>
+          <Scale>0.1</Scale>
+      </int_para>
+
+	  <int_para name="DISC Temp">
+          <Name>Lowtemp Protect</Name>
+          <UnitName>℃</UnitName>
+          <ParaIndex>34</ParaIndex>
+          <ByteNum>2</ByteNum>
+          <Scale>0.1</Scale>
+      </int_para>
+	  <int_para name="Other Temp">
+	      <Name>Heating ON Temp</Name>
+	      <UnitName>℃</UnitName>
+	      <ParaIndex>35</ParaIndex>
+	      <ByteNum>2</ByteNum>
+	      <Scale>0.1</Scale>
+	  </int_para>
+
+	  <int_para name="Other Temp">
+		  <Name>Heating OFF Temp</Name>
+		  <UnitName>℃</UnitName>
+		  <ParaIndex>36</ParaIndex>
+		  <ByteNum>2</ByteNum>
+		  <Scale>0.1</Scale>
+	  </int_para>
+	  <int_para name="Ambient Temp">
+		  <Name>Hightemp Alarm</Name>
+		  <UnitName>℃</UnitName>
+		  <ParaIndex>37</ParaIndex>
+		  <ByteNum>2</ByteNum>
+		  <Scale>0.1</Scale>
+	  </int_para>
+
+	  <int_para name="Ambient Temp">
+		  <Name>Lowtemp Alarm</Name>
+		  <UnitName>℃</UnitName>
+		  <ParaIndex>38</ParaIndex>
+		  <ByteNum>2</ByteNum>
+		  <Scale>0.1</Scale>
+	  </int_para>
+
+	  <int_para name="Ambient Temp">
+		  <Name>Hightemp Protect</Name>
+		  <UnitName>℃</UnitName>
+		  <ParaIndex>39</ParaIndex>
+		  <ByteNum>2</ByteNum>
+		  <Scale>0.1</Scale>
+	  </int_para>
+
+	  <int_para name="Ambient Temp">
+		  <Name>Hightemp Protect Recover</Name>
+		  <UnitName>℃</UnitName>
+		  <ParaIndex>40</ParaIndex>
+		  <ByteNum>2</ByteNum>
+		  <Scale>0.1</Scale>
+	  </int_para>
+
+	  <int_para name="Ambient Temp">
+		  <Name>Lowtemp Protect Recover</Name>
+		  <UnitName>℃</UnitName>
+		  <ParaIndex>41</ParaIndex>
+		  <ByteNum>2</ByteNum>
+		  <Scale>0.1</Scale>
+	  </int_para>
+
+	  <int_para name="Ambient Temp">
+		  <Name>Lowtemp Protect</Name>
+		  <UnitName>℃</UnitName>
+		  <ParaIndex>42</ParaIndex>
+		  <ByteNum>2</ByteNum>
+		  <Scale>0.1</Scale>
+	  </int_para>
+
+	  <int_para name="Other Temp">
+		  <Name>MOS Hightemp Alarm</Name>
+		  <UnitName>℃</UnitName>
+		  <ParaIndex>43</ParaIndex>
+		  <ByteNum>2</ByteNum>
+		  <Scale>0.1</Scale>
+	  </int_para>
+
+	  <int_para name="Other Temp">
+		  <Name>MOS Hightemp Alarm Recover</Name>
+		  <UnitName>℃</UnitName>
+		  <ParaIndex>44</ParaIndex>
+		  <ByteNum>2</ByteNum>
+		  <Scale>0.1</Scale>
+	  </int_para>
+	  <int_para name="Other Temp">
+		  <Name>MOS Hightemp Protect</Name>
+		  <UnitName>℃</UnitName>
+		  <ParaIndex>45</ParaIndex>
+		  <ByteNum>2</ByteNum>
+		  <Scale>0.1</Scale>
+	  </int_para>
+
+	  <int_para name="Other Temp">
+		  <Name>MOS Hightemp Protect Recover</Name>
+		  <UnitName>℃</UnitName>
+		  <ParaIndex>46</ParaIndex>
+		  <ByteNum>2</ByteNum>
+		  <Scale>0.1</Scale>
+	  </int_para>
+	  <int_para name="Other Temp">
+		  <Name>Temp Diff Protect</Name>
+		  <UnitName>℃</UnitName>
+		  <ParaIndex>47</ParaIndex>
+		  <ByteNum>2</ByteNum>
+		  <Scale>0.1</Scale>
+	  </int_para>
+
+	  <int_para name="Other Temp">
+		  <Name>Temp Diff Protect Recover</Name>
+		  <UnitName>℃</UnitName>
+		  <ParaIndex>48</ParaIndex>
+		  <ByteNum>2</ByteNum>
+		  <Scale>0.1</Scale>
+	  </int_para>	  
+	  <int_para name="Current">
+		  <Name>CHG Overcurr Alarm</Name>
+		  <UnitName>A</UnitName>
+		  <ParaIndex>49</ParaIndex>
+		  <ByteNum>2</ByteNum>
+		  <Scale>1</Scale>
+	  </int_para>
+
+	  <int_para name="Current">
+		  <Name>CHG Overcurr Alarm Recover</Name>
+		  <UnitName>A</UnitName>
+		  <ParaIndex>50</ParaIndex>
+		  <ByteNum>2</ByteNum>
+		  <Scale>1</Scale>
+	  </int_para>
+
+	  <int_para name="Current">
+		  <Name>DISC Overcurr Alarm Recover</Name>
+		  <UnitName>A</UnitName>
+		  <ParaIndex>51</ParaIndex>
+		  <ByteNum>2</ByteNum>
+		  <Scale>1</Scale>
+	  </int_para>
+
+	  <int_para name="Current">
+		  <Name>DISC Overcurr Alarm</Name>
+		  <UnitName>A</UnitName>
+		  <ParaIndex>52</ParaIndex>
+		  <ByteNum>2</ByteNum>
+		  <Scale>1</Scale>
+	  </int_para>
+
+	  <int_para name="Current">
+		  <Name>CHG Overcurr Protect</Name>
+		  <UnitName>A</UnitName>
+		  <ParaIndex>53</ParaIndex>
+		  <ByteNum>2</ByteNum>
+		  <Scale>1</Scale>
+	  </int_para>
+
+	  <int_para name="Current">
+		  <Name>CHG Overcurr Protect Delay</Name>
+		  <UnitName>S</UnitName>
+		  <ParaIndex>54</ParaIndex>
+		  <ByteNum>2</ByteNum>
+		  <Scale>1</Scale>
+	  </int_para>
+
+	  <int_para name="Current">
+		  <Name>DISC Overcurr Protect</Name>
+		  <UnitName>A</UnitName>
+		  <ParaIndex>55</ParaIndex>
+		  <ByteNum>2</ByteNum>
+		  <Scale>1</Scale>
+	  </int_para>
+
+	  <int_para name="Current">
+		  <Name>DISC Overcurr Protect Delay</Name>
+		  <UnitName>S</UnitName>
+		  <ParaIndex>56</ParaIndex>
+		  <ByteNum>2</ByteNum>
+		  <Scale>1</Scale>
+	  </int_para>
+
+	  <int_para name="Current">
+		  <Name>DISC 2nd Overcurr Protect</Name>
+		  <UnitName>A</UnitName>
+		  <ParaIndex>57</ParaIndex>
+		  <ByteNum>2</ByteNum>
+		  <Scale>1</Scale>
+	  </int_para>
+
+	  <int_para name="Current">
+		  <Name>DISC 2nd Overcurr Protect Delay</Name>
+		  <UnitName>mS</UnitName>
+		  <ParaIndex>58</ParaIndex>
+		  <ByteNum>2</ByteNum>
+		  <Scale>1</Scale>
+	  </int_para>
+
+	  <int_para name="Current">
+		  <Name>Short Circuit Protect</Name>
+		  <UnitName>A</UnitName>
+		  <ParaIndex>59</ParaIndex>
+		  <ByteNum>2</ByteNum>
+		  <Scale>1</Scale>
+	  </int_para>
+
+	  <int_para name="Current">
+		  <Name>Short Circuit Protect Delay</Name>
+		  <UnitName>uS</UnitName>
+		  <ParaIndex>60</ParaIndex>
+		  <ByteNum>2</ByteNum>
+		  <Scale>1</Scale>
+	  </int_para>
+
+	  <int_para name="Current">
+		  <Name>Overcurr Protect Recover Delay</Name>
+		  <UnitName>S</UnitName>
+		  <ParaIndex>61</ParaIndex>
+		  <ByteNum>2</ByteNum>
+		  <Scale>1</Scale>
+	  </int_para>
+
+	  <int_para name="Current">
+		  <Name>Overcurr Protect Lock Times</Name>
+		  <UnitName>Times</UnitName>
+		  <ParaIndex>62</ParaIndex>
+		  <ByteNum>2</ByteNum>
+		  <Scale>1</Scale>
+	  </int_para>
+
+	  <int_para name="Current">
+		  <Name>CHG Limit Current</Name>
+		  <UnitName>A</UnitName>
+		  <ParaIndex>63</ParaIndex>
+		  <ByteNum>2</ByteNum>
+		  <Scale>1</Scale>
+	  </int_para>
+
+ 	  <int_para name="Current">
+		  <Name>Limit CHG Start Curr</Name>
+		  <UnitName>A</UnitName>
+		  <ParaIndex>64</ParaIndex>
+		  <ByteNum>2</ByteNum>
+		  <Scale>1</Scale>
+	  </int_para>
+
+	  <int_para name="Pack Capacity">
+		  <Name>Rated Capacity</Name>
+		  <UnitName>Ah</UnitName>
+		  <ParaIndex>65</ParaIndex>
+		  <ByteNum>2</ByteNum>
+		  <Scale>0.01</Scale>
+	  </int_para>
+
+	  <int_para name="Pack Capacity">
+		  <Name>Remain Capacity</Name>
+		  <UnitName>Ah</UnitName>
+		  <ParaIndex>66</ParaIndex>
+		  <ByteNum>2</ByteNum>
+		  <Scale>0.01</Scale>
+	  </int_para>
+
+	  <int_para name="Pack Capacity">
+		  <Name>Remain Alarm Capacity</Name>
+		  <UnitName>%</UnitName>
+		  <ParaIndex>67</ParaIndex>
+		  <ByteNum>2</ByteNum>
+		  <Scale>1</Scale>
+	  </int_para>
+
+	  <int_para name="Pack Capacity">
+		  <Name>CHG Recover SOC</Name>
+		  <UnitName>%</UnitName>
+		  <ParaIndex>68</ParaIndex>
+		  <ByteNum>2</ByteNum>
+		  <Scale>1</Scale>
+	  </int_para>
+	  <int_para name="Other param">
+		  <Name>Standby Sleep Timing</Name>
+		  <UnitName>H</UnitName>
+		  <ParaIndex>69</ParaIndex>
+		  <ByteNum>2</ByteNum>
+		  <Scale>1</Scale>
+	  </int_para>
+	  <int_para name="Balance">
+		  <Name>Balance Hightemp Stop</Name>
+		  <UnitName>℃</UnitName>
+		  <ParaIndex>70</ParaIndex>
+		  <ByteNum>2</ByteNum>
+		  <Scale>0.1</Scale>
+	  </int_para>
+
+	  <int_para name="Balance">
+		  <Name>Balance Lowtemp Stop</Name>
+		  <UnitName>℃</UnitName>
+		  <ParaIndex>71</ParaIndex>
+		  <ByteNum>2</ByteNum>
+		  <Scale>0.1</Scale>
+	  </int_para>
+
+	  <int_para name="Balance">
+		  <Name>Static Balance Timing</Name>
+		  <UnitName>H</UnitName>
+		  <ParaIndex>72</ParaIndex>
+		  <ByteNum>2</ByteNum>
+		  <Scale>1</Scale>
+	  </int_para>
+
+	  <int_para name="Balance">
+		  <Name>Balance Start Volt</Name>
+		  <UnitName>V</UnitName>
+		  <ParaIndex>73</ParaIndex>
+		  <ByteNum>2</ByteNum>
+		  <Scale>0.001</Scale>
+	  </int_para>
+
+	  <int_para name="Balance">
+		  <Name>Balance Start Volt Diff</Name>
+		  <UnitName>V</UnitName>
+		  <ParaIndex>74</ParaIndex>
+		  <ByteNum>2</ByteNum>
+		  <Scale>0.001</Scale>
+	  </int_para>
+
+	  <int_para name="Balance">
+		  <Name>Balance Stop Volt Diff</Name>
+		  <UnitName>V</UnitName>
+		  <ParaIndex>75</ParaIndex>
+		  <ByteNum>2</ByteNum>
+		  <Scale>0.001</Scale>
+	  </int_para>
+
+	  <int_para name="Pack_TTL_Voltage">
+		  <Name>BMS Power Down Volt</Name>
+		  <UnitName>V</UnitName>
+		  <ParaIndex>76</ParaIndex>
+		  <ByteNum>2</ByteNum>
+		  <Scale>0.01</Scale>
+	  </int_para>
+
+
+	  <int_para name="Pack_TTL_Voltage">
+		  <Name>Full CHG Volt</Name>
+		  <UnitName>V</UnitName>
+		  <ParaIndex>77</ParaIndex>
+		  <ByteNum>2</ByteNum>
+		  <Scale>0.01</Scale>
+	  </int_para>
+
+	  	  <int_para name="Current">
+		  <Name>CHG 2nd Overcurr Protect</Name>
+		  <UnitName>A</UnitName>
+		  <ParaIndex>78</ParaIndex>
+		  <ByteNum>2</ByteNum>
+		  <Scale>1</Scale>
+	  </int_para>
+
+	  <int_para name="Current">
+		  <Name>CHG 2nd Overcurr Protect Delay</Name>
+		  <UnitName>mS</UnitName>
+		  <ParaIndex>79</ParaIndex>
+		  <ByteNum>2</ByteNum>
+		  <Scale>1</Scale>
+	  </int_para>
+
+	  <int_para name="Pack Capacity">
+		  <Name>DOD SOC</Name>
+		  <UnitName>%</UnitName>
+		  <ParaIndex>80</ParaIndex>
+		  <ByteNum>1</ByteNum>
+		  <Scale>1</Scale>
+	  </int_para>
+
+	  <int_para name="Pack Capacity">
+		  <Name>DOD Recover SOC</Name>
+		  <UnitName>%</UnitName>
+		  <ParaIndex>81</ParaIndex>
+		  <ByteNum>1</ByteNum>
+		  <Scale>1</Scale>
+	  </int_para>
+
+	  <int_para name="Current">
+		  <Name>Charging rate</Name>
+		  <UnitName>C</UnitName>
+		  <ParaIndex>82</ParaIndex>
+		  <ByteNum>1</ByteNum>
+		  <Scale>0.1</Scale>
+	  </int_para>
+
+	  <int_para name="Current">
+		  <Name>Discharge rate</Name>
+		  <UnitName>C</UnitName>
+		  <ParaIndex>83</ParaIndex>
+		  <ByteNum>1</ByteNum>
+		  <Scale>0.1</Scale>
+	  </int_para>
+	  <int_para name="Pack Capacity">
+		  <Name>Learning capacity</Name>
+		  <UnitName>Ah</UnitName>
+		  <ParaIndex>84</ParaIndex>
+		  <ByteNum>2</ByteNum>
+		  <Scale>0.01</Scale>
+	  </int_para>
+  </int_para_Group>
+
+  <!--============================位参数定义============================-->
+  <bit_para_Group>
+	<sendData_Block>
+		<limit>000</limit>
+		  <Name>Remote Setting Order</Name>      　　　
+		  <Type>downLoad</Type>
+		  <!--cmd 16进制命令-->
+		  <CID2>49</CID2>
+		  <infoGroup>1</infoGroup>
+		  <infoId>1</infoId>
+		  <infoData>bit</infoData>
+	</sendData_Block>
+
+    <bitParaStartIndex>85</bitParaStartIndex>
+    <bitParaByteNum>7</bitParaByteNum>
+
+	<bit_para name="Voltage">
+      <Name>Cell Overvolt Alarm</Name>      　　　
+      <ByteIndex>0</ByteIndex>
+      <BitIndex>0</BitIndex>
+    </bit_para>
+
+	<bit_para name="Voltage">
+      <Name>Cell Overvolt Protect</Name>      　　　
+      <ByteIndex>0</ByteIndex>
+      <BitIndex>1</BitIndex>
+    </bit_para>
+
+	<bit_para name="Voltage">
+      <Name>Cell Undervolt Alarm</Name>      　　　
+      <ByteIndex>0</ByteIndex>
+      <BitIndex>2</BitIndex>
+    </bit_para>
+
+	<bit_para name="Voltage">
+      <Name>Cell Undervolt Protect</Name>      　　　
+      <ByteIndex>0</ByteIndex>
+      <BitIndex>3</BitIndex>
+    </bit_para>
+
+	<bit_para name="Voltage">
+      <Name>Pack Overvolt Alarm</Name>      　　　
+      <ByteIndex>0</ByteIndex>
+      <BitIndex>4</BitIndex>
+    </bit_para>
+
+	<bit_para name="Voltage">
+      <Name>Pack Overvolt Protect</Name>      　　　
+      <ByteIndex>0</ByteIndex>
+      <BitIndex>5</BitIndex>
+    </bit_para>
+
+	<bit_para name="Voltage">
+      <Name>Pack Undervolt Alarm</Name>      　　　
+      <ByteIndex>0</ByteIndex>
+      <BitIndex>6</BitIndex>
+    </bit_para>
+
+	<bit_para name="Voltage">
+      <Name>Pack Undervolt Protect</Name>      　　　
+      <ByteIndex>0</ByteIndex>
+      <BitIndex>7</BitIndex>
+    </bit_para>
+
+	<bit_para name="Temp">
+      <Name>CHG Hightemp Alarm</Name>      　　　
+      <ByteIndex>1</ByteIndex>
+      <BitIndex>0</BitIndex>
+    </bit_para>
+
+	<bit_para name="Temp">
+      <Name>CHG Hightemp Protect</Name>      　　　
+      <ByteIndex>1</ByteIndex>
+      <BitIndex>1</BitIndex>
+    </bit_para>
+
+	<bit_para name="Temp">
+      <Name>CHG Lowtemp Alarm</Name>      　　　
+      <ByteIndex>1</ByteIndex>
+      <BitIndex>2</BitIndex>
+    </bit_para>
+
+	<bit_para name="Temp">
+      <Name>CHG Lowtemp Protect</Name>      　　　
+      <ByteIndex>1</ByteIndex>
+      <BitIndex>3</BitIndex>
+    </bit_para>
+
+	<bit_para name="Temp">
+      <Name>DISC Hightemp Alarm</Name>      　　　
+      <ByteIndex>1</ByteIndex>
+      <BitIndex>4</BitIndex>
+    </bit_para>
+
+	<bit_para name="Temp">
+      <Name>DISC Hightemp Protect</Name>      　　　
+      <ByteIndex>1</ByteIndex>
+      <BitIndex>5</BitIndex>
+    </bit_para>
+
+	<bit_para name="Temp">
+      <Name>DISC Lowtemp Alarm</Name>      　　　
+      <ByteIndex>1</ByteIndex>
+      <BitIndex>6</BitIndex>
+    </bit_para>
+
+	<bit_para name="Temp">
+      <Name>DISC Lowtemp Protect</Name>      　　　
+      <ByteIndex>1</ByteIndex>
+      <BitIndex>7</BitIndex>
+    </bit_para>
+
+	<bit_para name="Temp">
+      <Name>Ambient Hightemp Alarm</Name>      　　　
+      <ByteIndex>2</ByteIndex>
+      <BitIndex>0</BitIndex>
+    </bit_para>
+
+    <bit_para name="Temp">
+      <Name>Ambient Hightemp Protect</Name>      　　　
+      <ByteIndex>2</ByteIndex>
+      <BitIndex>1</BitIndex>
+    </bit_para>
+
+	<bit_para name="Temp">
+      <Name>Ambient Lowtemp Alarm</Name>      　　　
+      <ByteIndex>2</ByteIndex>
+      <BitIndex>2</BitIndex>
+    </bit_para>
+
+	<bit_para name="Temp">
+      <Name>Ambient Lowtemp Protect</Name>      　　　
+      <ByteIndex>2</ByteIndex>
+      <BitIndex>3</BitIndex>
+    </bit_para>
+
+	<bit_para name="Temp">
+      <Name>MOS Hightemp Protect</Name>      　　　
+      <ByteIndex>2</ByteIndex>
+      <BitIndex>4</BitIndex>
+    </bit_para>
+
+	<bit_para name="Temp">
+      <Name>Pack Lowtemp Heating</Name>      　　　
+      <ByteIndex>2</ByteIndex>
+      <BitIndex>5</BitIndex>
+    </bit_para>
+
+	<bit_para name="Temp">
+      <Name>MOS Hightemp Alarm</Name>      　　　
+      <ByteIndex>2</ByteIndex>
+      <BitIndex>6</BitIndex>
+    </bit_para>	
+		
+	<bit_para name="Temp">
+      <Name>Temp Diff Protect</Name>      　　　
+      <ByteIndex>2</ByteIndex>
+      <BitIndex>7</BitIndex>
+    </bit_para>	
+
+	<bit_para name="Current">
+      <Name>CHG Overcurr Alarm</Name>      　　　
+      <ByteIndex>3</ByteIndex>
+      <BitIndex>0</BitIndex>
+    </bit_para>
+
+	<bit_para name="Current">
+      <Name>CHG Overcurr Protect</Name>      　　　
+      <ByteIndex>3</ByteIndex>
+      <BitIndex>1</BitIndex>
+    </bit_para>
+
+	<bit_para name="Current">
+      <Name>DISC Overcurr Alarm</Name>      　　　
+      <ByteIndex>3</ByteIndex>
+      <BitIndex>2</BitIndex>
+    </bit_para>
+
+	<bit_para name="Current">
+      <Name>DISC Overcurr Protect</Name>      　　　
+      <ByteIndex>3</ByteIndex>
+      <BitIndex>3</BitIndex>
+    </bit_para>
+
+	<bit_para name="Current">
+      <Name>DISC 2nd Overcurr Protect</Name>      　　　
+      <ByteIndex>3</ByteIndex>
+      <BitIndex>4</BitIndex>
+    </bit_para>
+
+	<bit_para name="Current">
+      <Name>Short Circuit Protect</Name>      　　　
+      <ByteIndex>3</ByteIndex>
+      <BitIndex>5</BitIndex>
+    </bit_para>
+
+	<bit_para name="Current">
+      <Name>2nd Overcurr Lock</Name>      　　　
+      <ByteIndex>3</ByteIndex>
+      <BitIndex>6</BitIndex>
+    </bit_para>
+
+	<bit_para name="Current">
+      <Name>Output Short Lock</Name>      　　　
+      <ByteIndex>3</ByteIndex>
+      <BitIndex>7</BitIndex>
+    </bit_para>
+
+    <bit_para name="Others">
+      <Name>Low SOC Alarm</Name>      　　　
+      <ByteIndex>4</ByteIndex>
+      <BitIndex>0</BitIndex>
+    </bit_para>
+
+	<bit_para name="Others">
+      <Name>Active Curr Limiting</Name>      　　　
+      <ByteIndex>4</ByteIndex>
+      <BitIndex>1</BitIndex>
+    </bit_para>
+
+	<bit_para name="Others">
+      <Name>External Switch Control</Name>      　　　
+      <ByteIndex>4</ByteIndex>
+      <BitIndex>2</BitIndex>
+    </bit_para>
+
+	<bit_para name="Others">
+      <Name>Static Standby Sleep </Name>      　　　
+      <ByteIndex>4</ByteIndex>
+      <BitIndex>3</BitIndex>
+    </bit_para>
+
+	<bit_para name="Others">
+      <Name>Historical Data Records</Name>      　　　
+      <ByteIndex>4</ByteIndex>
+      <BitIndex>4</BitIndex>
+    </bit_para>
+
+	<bit_para name="Others">
+      <Name>Limit Curr CHG ON</Name>      　　　
+      <ByteIndex>4</ByteIndex>
+      <BitIndex>5</BitIndex>
+    </bit_para>
+	<bit_para name="Others">
+	<Name>Slave CHG Control</Name>      　　　
+      <ByteIndex>4</ByteIndex>
+      <BitIndex>6</BitIndex>
+    </bit_para>	
+	<bit_para name="其它">
+	<Name>Protection and alarm "OR" logic</Name>      　　　
+      <ByteIndex>4</ByteIndex>
+      <BitIndex>7</BitIndex>
+    </bit_para>
+	<bit_para name="Balance">
+      <Name>Pack Balance Function</Name>      　　　
+      <ByteIndex>5</ByteIndex>
+      <BitIndex>0</BitIndex>
+    </bit_para>
+
+	<bit_para name="Balance">
+      <Name>Static Balance Function</Name>      　　　
+      <ByteIndex>5</ByteIndex>
+      <BitIndex>1</BitIndex>
+    </bit_para>
+
+	<bit_para name="Balance">
+      <Name>Static Balance Timing</Name>      　　　
+      <ByteIndex>5</ByteIndex>
+      <BitIndex>2</BitIndex>
+    </bit_para>
+
+	<bit_para name="Balance">
+      <Name>Balance Temp Limit</Name>      　　　
+      <ByteIndex>5</ByteIndex>
+      <BitIndex>3</BitIndex>
+    </bit_para>
+
+	<bit_para name="Balance">
+      <Name>Cell Failure Alarm</Name>      　　　
+      <ByteIndex>5</ByteIndex>
+      <BitIndex>4</BitIndex>
+    </bit_para>
+
+    <bit_para name="Display">
+      <Name>Bazzer</Name>      　　　
+      <ByteIndex>6</ByteIndex>
+      <BitIndex>0</BitIndex>
+    </bit_para>
+
+	<bit_para name="Display">
+      <Name>LCD Display</Name>      　　　
+      <ByteIndex>6</ByteIndex>
+      <BitIndex>1</BitIndex>
+    </bit_para>
+	<bit_para name="Display">
+      <Name>S_RS1063</Name>      　　　
+      <ByteIndex>6</ByteIndex>
+      <BitIndex>2</BitIndex>
+    </bit_para>
+  	<bit_para name="Display">
+      <Name>MOS fault dry contact enable</Name>      　　　
+      <ByteIndex>6</ByteIndex>
+      <BitIndex>3</BitIndex>
+    </bit_para>
+  </bit_para_Group>
+  <!--============================其它参数============================-->
+	<setAllOtherspara_Group>
+		<sendData_Block>
+			<limit>001</limit>
+			<Name>Download All Param of Other Param</Name>
+			<recvNums>18</recvNums>
+			<Type>downLoad</Type>
+			<!--cmd 16进制命令-->
+			<CID2>F9</CID2>
+			<infoGroup>1</infoGroup>
+			<infoData>values</infoData>
+		</sendData_Block>
+	</setAllOtherspara_Group>
+
+	<others_para_Group>
+  <sendData_Block>
+   <Name>Obtain Other Param</Name>
+   <Type>upLoad</Type>
+   <!--cmd 16进制命令-->
+   <CID2>F7</CID2>
+  </sendData_Block>
+
+  <int_para>
+   <Name>Cell Overvolt Alarm</Name>
+   <UnitName>V</UnitName>
+   <ParaIndex>1</ParaIndex>
+   <ByteNum>2</ByteNum>
+   <Scale>0.001</Scale>
+  </int_para>
+  <int_para>
+   <Name>Cell Overvolt Alarm Recover</Name>
+   <UnitName>V</UnitName>
+   <ParaIndex>1</ParaIndex>
+   <ByteNum>2</ByteNum>
+   <Scale>0.001</Scale>
+  </int_para>
+  <int_para>
+   <Name>Cell Overvolt Protect</Name>
+   <UnitName>V</UnitName>
+   <ParaIndex>1</ParaIndex>
+   <ByteNum>2</ByteNum>
+   <Scale>0.001</Scale>
+  </int_para>
+  <int_para>
+   <Name>Cell Overvolt Protect Recover</Name>
+   <UnitName>V</UnitName>
+   <ParaIndex>1</ParaIndex>
+   <ByteNum>2</ByteNum>
+   <Scale>0.001</Scale>
+  </int_para>
+  <int_para>
+   <Name>Cell Undervolt Alarm</Name>
+   <UnitName>V</UnitName>
+   <ParaIndex>1</ParaIndex>
+   <ByteNum>2</ByteNum>
+   <Scale>0.001</Scale>
+  </int_para>
+  <int_para>
+   <Name>Cell Undervolt Alarm Recover</Name>
+   <UnitName>V</UnitName>
+   <ParaIndex>1</ParaIndex>
+   <ByteNum>2</ByteNum>
+   <Scale>0.001</Scale>
+  </int_para>
+  <int_para>
+   <Name>Cell Undervolt Protect</Name>
+   <UnitName>V</UnitName>
+   <ParaIndex>1</ParaIndex>
+   <ByteNum>2</ByteNum>
+   <Scale>0.001</Scale>
+  </int_para>
+  <int_para>
+   <Name>Cell Undervolt Protect Recover</Name>
+   <UnitName>V</UnitName>
+   <ParaIndex>1</ParaIndex>
+   <ByteNum>2</ByteNum>
+   <Scale>0.001</Scale>
+  </int_para>
+  <int_para>
+   <Name>Cell Failure Volt Diff</Name>
+   <UnitName>V</UnitName>
+   <ParaIndex>1</ParaIndex>
+   <ByteNum>2</ByteNum>
+   <Scale>0.001</Scale>
+  </int_para>
+  <int_para>
+   <Name>Cell Failure Recover Volt Diff</Name>
+   <UnitName>V</UnitName>
+   <ParaIndex>1</ParaIndex>
+   <ByteNum>2</ByteNum>
+   <Scale>0.001</Scale>
+  </int_para>
+  <int_para>
+   <Name>Pack Overvolt Alarm</Name>
+   <UnitName>V</UnitName>
+   <ParaIndex>1</ParaIndex>
+   <ByteNum>2</ByteNum>
+   <Scale>0.01</Scale>
+  </int_para>
+  <int_para>
+   <Name>Pack Overvolt Alarm Recover</Name>
+   <UnitName>V</UnitName>
+   <ParaIndex>1</ParaIndex>
+   <ByteNum>2</ByteNum>
+   <Scale>0.01</Scale>
+  </int_para>
+  <int_para>
+   <Name>Pack Overvolt Protect</Name>
+   <UnitName>V</UnitName>
+   <ParaIndex>1</ParaIndex>
+   <ByteNum>2</ByteNum>
+   <Scale>0.01</Scale>
+  </int_para>
+  <int_para>
+   <Name>Pack Overvolt Protect Recover</Name>
+   <UnitName>V</UnitName>
+   <ParaIndex>1</ParaIndex>
+   <ByteNum>2</ByteNum>
+   <Scale>0.01</Scale>
+  </int_para>
+  <int_para>
+   <Name>Pack Undervolt Alarm</Name>
+   <UnitName>V</UnitName>
+   <ParaIndex>1</ParaIndex>
+   <ByteNum>2</ByteNum>
+   <Scale>0.01</Scale>
+  </int_para>
+  <int_para>
+   <Name>Pack Undervolt Alarm Recover</Name>
+   <UnitName>V</UnitName>
+   <ParaIndex>1</ParaIndex>
+   <ByteNum>2</ByteNum>
+   <Scale>0.01</Scale>
+  </int_para>
+  <int_para>
+   <Name>Pack Undervolt Protect</Name>
+   <UnitName>V</UnitName>
+   <ParaIndex>1</ParaIndex>
+   <ByteNum>2</ByteNum>
+   <Scale>0.01</Scale>
+  </int_para>
+  <int_para>
+   <Name>Pack Undervolt Protect Recover</Name>
+   <UnitName>V</UnitName>
+   <ParaIndex>1</ParaIndex>
+   <ByteNum>2</ByteNum>
+   <Scale>0.01</Scale>
+  </int_para>
+  <int_para>
+   <Name>CHG Hightemp Alarm</Name>
+   <UnitName>℃</UnitName>
+   <ParaIndex>1</ParaIndex>
+   <ByteNum>2</ByteNum>
+   <Scale>0.1</Scale>
+  </int_para>
+  <int_para>
+   <Name>CHG Hightemp Alarm Recover</Name>
+   <UnitName>℃</UnitName>
+   <ParaIndex>1</ParaIndex>
+   <ByteNum>2</ByteNum>
+   <Scale>0.1</Scale>
+  </int_para>
+  <int_para>
+   <Name>CHG Lowtemp Alarm Recover</Name>
+   <UnitName>℃</UnitName>
+   <ParaIndex>1</ParaIndex>
+   <ByteNum>2</ByteNum>
+   <Scale>0.1</Scale>
+  </int_para>
+  <int_para>
+   <Name>CHG Lowtemp Alarm</Name>
+   <UnitName>℃</UnitName>
+   <ParaIndex>1</ParaIndex>
+   <ByteNum>2</ByteNum>
+   <Scale>0.1</Scale>
+  </int_para>
+  <int_para>
+   <Name>CHG Hightemp Protect</Name>
+   <UnitName>℃</UnitName>
+   <ParaIndex>1</ParaIndex>
+   <ByteNum>2</ByteNum>
+   <Scale>0.1</Scale>
+  </int_para>
+  <int_para>
+   <Name>CHG Hightemp Protect Recover</Name>
+   <UnitName>℃</UnitName>
+   <ParaIndex>1</ParaIndex>
+   <ByteNum>2</ByteNum>
+   <Scale>0.1</Scale>
+  </int_para>
+  <int_para>
+   <Name>CHG Lowtemp Protect Recover</Name>
+   <UnitName>℃</UnitName>
+   <ParaIndex>1</ParaIndex>
+   <ByteNum>2</ByteNum>
+   <Scale>0.1</Scale>
+  </int_para>
+  <int_para>
+   <Name>CHG Lowtemp Protect</Name>
+   <UnitName>℃</UnitName>
+   <ParaIndex>1</ParaIndex>
+   <ByteNum>2</ByteNum>
+   <Scale>0.1</Scale>
+  </int_para>
+  <int_para>
+   <Name>DISC Hightemp Alarm</Name>
+   <UnitName>℃</UnitName>
+   <ParaIndex>1</ParaIndex>
+   <ByteNum>2</ByteNum>
+   <Scale>0.1</Scale>
+  </int_para>
+  <int_para>
+   <Name>DISC Hightemp Alarm Recover</Name>
+   <UnitName>℃</UnitName>
+   <ParaIndex>1</ParaIndex>
+   <ByteNum>2</ByteNum>
+   <Scale>0.1</Scale>
+  </int_para>
+  <int_para>
+   <Name>DISC Lowtemp Alarm Recover</Name>
+   <UnitName>℃</UnitName>
+   <ParaIndex>1</ParaIndex>
+   <ByteNum>2</ByteNum>
+   <Scale>0.1</Scale>
+  </int_para>
+  <int_para>
+   <Name>DISC Lowtemp Alarm</Name>
+   <UnitName>℃</UnitName>
+   <ParaIndex>1</ParaIndex>
+   <ByteNum>2</ByteNum>
+   <Scale>0.1</Scale>
+  </int_para>
+  <int_para>
+   <Name>DISC Hightemp Protect</Name>
+   <UnitName>℃</UnitName>
+   <ParaIndex>1</ParaIndex>
+   <ByteNum>2</ByteNum>
+   <Scale>0.1</Scale>
+  </int_para>
+  <int_para>
+   <Name>DISC Hightemp Protect Recover</Name>
+   <UnitName>℃</UnitName>
+   <ParaIndex>1</ParaIndex>
+   <ByteNum>2</ByteNum>
+   <Scale>0.1</Scale>
+  </int_para>
+  <int_para>
+   <Name>DISC Lowtemp Protect Recover</Name>
+   <UnitName>℃</UnitName>
+   <ParaIndex>1</ParaIndex>
+   <ByteNum>2</ByteNum>
+   <Scale>0.1</Scale>
+  </int_para>
+  <int_para>
+   <Name>DISC Lowtemp Protect</Name>
+   <UnitName>℃</UnitName>
+   <ParaIndex>1</ParaIndex>
+   <ByteNum>2</ByteNum>
+   <Scale>0.1</Scale>
+  </int_para>
+  <int_para>
+   <Name>Heating ON Temp</Name>
+   <UnitName>℃</UnitName>
+   <ParaIndex>1</ParaIndex>
+   <ByteNum>2</ByteNum>
+   <Scale>0.1</Scale>
+  </int_para>
+  <int_para>
+   <Name>Heating OFF Temp</Name>
+   <UnitName>℃</UnitName>
+   <ParaIndex>1</ParaIndex>
+   <ByteNum>2</ByteNum>
+   <Scale>0.1</Scale>
+  </int_para>
+  <int_para>
+   <Name>Ambient Hightemp Alarm</Name>
+   <UnitName>℃</UnitName>
+   <ParaIndex>1</ParaIndex>
+   <ByteNum>2</ByteNum>
+   <Scale>0.1</Scale>
+  </int_para>
+  <int_para>
+   <Name>Ambient Lowtemp Alarm</Name>
+   <UnitName>℃</UnitName>
+   <ParaIndex>1</ParaIndex>
+   <ByteNum>2</ByteNum>
+   <Scale>0.1</Scale>
+  </int_para>
+  <int_para>
+   <Name>Ambient Hightemp Protect</Name>
+   <UnitName>℃</UnitName>
+   <ParaIndex>1</ParaIndex>
+   <ByteNum>2</ByteNum>
+   <Scale>0.1</Scale>
+  </int_para>
+  <int_para>
+   <Name>Ambient Hightemp Protect Recover</Name>
+   <UnitName>℃</UnitName>
+   <ParaIndex>1</ParaIndex>
+   <ByteNum>2</ByteNum>
+   <Scale>0.1</Scale>
+  </int_para>
+  <int_para>
+   <Name>Ambient Lowtemp Protect Recover</Name>
+   <UnitName>℃</UnitName>
+   <ParaIndex>1</ParaIndex>
+   <ByteNum>2</ByteNum>
+   <Scale>0.1</Scale>
+  </int_para>
+  <int_para>
+   <Name>Ambient Lowtemp Protect</Name>
+   <UnitName>℃</UnitName>
+   <ParaIndex>1</ParaIndex>
+   <ByteNum>2</ByteNum>
+   <Scale>0.1</Scale>
+  </int_para>
+   <int_para>
+   <Name>MOS Hightemp Alarm</Name>
+   <UnitName>℃</UnitName>
+   <ParaIndex>1</ParaIndex>
+   <ByteNum>2</ByteNum>
+   <Scale>0.1</Scale>
+  </int_para>
+   <int_para>
+   <Name>MOS Hightemp Alarm Recover</Name>
+   <UnitName>℃</UnitName>
+   <ParaIndex>1</ParaIndex>
+   <ByteNum>2</ByteNum>
+   <Scale>0.1</Scale>
+  </int_para>
+  <int_para>
+   <Name>MOS Hightemp Protect</Name>
+   <UnitName>℃</UnitName>
+   <ParaIndex>1</ParaIndex>
+   <ByteNum>2</ByteNum>
+   <Scale>0.1</Scale>
+  </int_para>
+  <int_para>
+   <Name>MOS Hightemp Protect Recover</Name>
+   <UnitName>℃</UnitName>
+   <ParaIndex>1</ParaIndex>
+   <ByteNum>2</ByteNum>
+   <Scale>0.1</Scale>
+  </int_para>
+  <int_para>
+   <Name>Temp Diff Protect</Name>
+   <UnitName>℃</UnitName>
+   <ParaIndex>1</ParaIndex>
+   <ByteNum>2</ByteNum>
+   <Scale>0.1</Scale>
+  </int_para>
+  <int_para>
+   <Name>Temp Diff Protect Recover</Name>
+   <UnitName>℃</UnitName>
+   <ParaIndex>1</ParaIndex>
+   <ByteNum>2</ByteNum>
+   <Scale>0.1</Scale>
+  </int_para>
+  <int_para>
+   <Name>CHG Overcurr Alarm</Name>
+   <UnitName>A</UnitName>
+   <ParaIndex>1</ParaIndex>
+   <ByteNum>2</ByteNum>
+   <Scale>1</Scale>
+  </int_para>
+  <int_para>
+   <Name>CHG Overcurr Alarm Recover</Name>
+   <UnitName>A</UnitName>
+   <ParaIndex>1</ParaIndex>
+   <ByteNum>2</ByteNum>
+   <Scale>1</Scale>
+  </int_para>
+  <int_para>
+   <Name>DISC Overcurr Alarm Recover</Name>
+   <UnitName>A</UnitName>
+   <ParaIndex>1</ParaIndex>
+   <ByteNum>2</ByteNum>
+   <Scale>1</Scale>
+  </int_para>
+  <int_para>
+   <Name>DISC Overcurr Alarm</Name>
+   <UnitName>A</UnitName>
+   <ParaIndex>1</ParaIndex>
+   <ByteNum>2</ByteNum>
+   <Scale>1</Scale>
+  </int_para>
+  <int_para>
+   <Name>CHG Overcurr Protect</Name>
+   <UnitName>A</UnitName>
+   <ParaIndex>1</ParaIndex>
+   <ByteNum>2</ByteNum>
+   <Scale>1</Scale>
+  </int_para>
+  <int_para>
+   <Name>CHG Overcurr Protect Delay</Name>
+   <UnitName>S</UnitName>
+   <ParaIndex>1</ParaIndex>
+   <ByteNum>2</ByteNum>
+   <Scale>1</Scale>
+  </int_para>
+  <int_para>
+   <Name>DISC Overcurr Protect</Name>
+   <UnitName>A</UnitName>
+   <ParaIndex>1</ParaIndex>
+   <ByteNum>2</ByteNum>
+   <Scale>1</Scale>
+  </int_para>
+  <int_para>
+   <Name>DISC Overcurr Protect Delay</Name>
+   <UnitName>S</UnitName>
+   <ParaIndex>1</ParaIndex>
+   <ByteNum>2</ByteNum>
+   <Scale>1</Scale>
+  </int_para>
+  <int_para>
+   <Name>DISC 2nd Overcurr Protect</Name>
+   <UnitName>A</UnitName>
+   <ParaIndex>1</ParaIndex>
+   <ByteNum>2</ByteNum>
+   <Scale>1</Scale>
+  </int_para>
+  <int_para>
+   <Name>DISC 2nd Overcurr Protect Delay</Name>
+   <UnitName>mS</UnitName>
+   <ParaIndex>1</ParaIndex>
+   <ByteNum>2</ByteNum>
+   <Scale>1</Scale>
+  </int_para>
+  <int_para>
+   <Name>Short Circuit Protect</Name>
+   <UnitName>A</UnitName>
+   <ParaIndex>1</ParaIndex>
+   <ByteNum>2</ByteNum>
+   <Scale>1</Scale>
+  </int_para>
+  <int_para>
+   <Name>Short Circuit Protect Delay</Name>
+   <UnitName>uS</UnitName>
+   <ParaIndex>1</ParaIndex>
+   <ByteNum>2</ByteNum>
+   <Scale>1</Scale>
+  </int_para>
+  <int_para>
+   <Name>Overcurr Protect Recover Delay</Name>
+   <UnitName>S</UnitName>
+   <ParaIndex>1</ParaIndex>
+   <ByteNum>2</ByteNum>
+   <Scale>1</Scale>
+  </int_para>
+  <int_para>
+   <Name>Overcurr Protect Lock Times</Name>
+   <UnitName>Times</UnitName>
+   <ParaIndex>1</ParaIndex>
+   <ByteNum>2</ByteNum>
+   <Scale>1</Scale>
+  </int_para>
+  <int_para>
+   <Name>CHG Limit Current</Name>
+   <UnitName>A</UnitName>
+   <ParaIndex>1</ParaIndex>
+   <ByteNum>2</ByteNum>
+   <Scale>1</Scale>
+  </int_para>
+  <int_para>
+   <Name>Limit CHG Start Curr</Name>
+   <UnitName>A</UnitName>
+   <ParaIndex>1</ParaIndex>
+   <ByteNum>2</ByteNum>
+   <Scale>1</Scale>
+  </int_para>
+  <int_para>
+   <Name>Standby Sleep Timing</Name>
+   <UnitName>h</UnitName>
+   <ParaIndex>1</ParaIndex>
+   <ByteNum>2</ByteNum>
+   <Scale>1</Scale>
+  </int_para>
+  <int_para>
+   <Name>Pack Overvolt Protect Delay</Name>
+   <UnitName>S</UnitName>
+   <ParaIndex>1</ParaIndex>
+   <ByteNum>2</ByteNum>
+   <Scale>1</Scale>
+  </int_para>
+  <int_para>
+   <Name>Pack Undervolt Protect Delay</Name>
+   <UnitName>S</UnitName>
+   <ParaIndex>1</ParaIndex>
+   <ByteNum>2</ByteNum>
+   <Scale>1</Scale>
+  </int_para>
+  <int_para>
+   <Name>Cell Overvolt Protect Delay</Name>
+   <UnitName>S</UnitName>
+   <ParaIndex>1</ParaIndex>
+   <ByteNum>2</ByteNum>
+   <Scale>1</Scale>
+  </int_para>
+  <int_para>
+   <Name>Cell Undervolt Protect Delay</Name>
+   <UnitName>S</UnitName>
+   <ParaIndex>1</ParaIndex>
+   <ByteNum>2</ByteNum>
+   <Scale>1</Scale>
+  </int_para>
+  <int_para>
+   <Name>Pack Hightemp Protect Delay</Name>
+   <UnitName>S</UnitName>
+   <ParaIndex>1</ParaIndex>
+   <ByteNum>2</ByteNum>
+   <Scale>1</Scale>
+  </int_para>
+  <int_para>
+   <Name>Pack Lowtemp Protect Delay</Name>
+   <UnitName>S</UnitName>
+   <ParaIndex>1</ParaIndex>
+   <ByteNum>2</ByteNum>
+   <Scale>1</Scale>
+  </int_para>
+  <int_para>
+   <Name>Full CHG Delay</Name>
+   <UnitName>S</UnitName>
+   <ParaIndex>1</ParaIndex>
+   <ByteNum>2</ByteNum>
+   <Scale>1</Scale>
+  </int_para>
+  <int_para>
+   <Name>PreCHG End Volt</Name>
+   <UnitName>V</UnitName>
+   <ParaIndex>1</ParaIndex>
+   <ByteNum>2</ByteNum>
+   <Scale>0.01</Scale>
+  </int_para>
+  <int_para>
+   <Name>Limit CHG Exit PWM</Name>
+   <UnitName></UnitName>
+   <ParaIndex>1</ParaIndex>
+   <ByteNum>2</ByteNum>
+   <Scale>1</Scale>
+  </int_para>
+  <int_para>
+   <Name>Full CHG Current</Name>
+   <UnitName>A</UnitName>
+   <ParaIndex>1</ParaIndex>
+   <ByteNum>1</ByteNum>
+   <Scale>0.01</Scale>
+  </int_para>
+  <int_para>
+   <Name>Pack Cell number</Name>
+   <UnitName>String</UnitName>
+   <ParaIndex>1</ParaIndex>
+   <ByteNum>1</ByteNum>
+   <Scale>1</Scale>
+  </int_para>
+  <int_para>
+   <Name>Pack Full CHG Capacity</Name>
+   <UnitName>Ah</UnitName>
+   <ParaIndex>1</ParaIndex>
+   <ByteNum>2</ByteNum>
+   <Scale>0.01</Scale>
+  </int_para>
+  <int_para>
+   <Name>Pack Rated Capacity</Name>
+   <UnitName>Ah</UnitName>
+   <ParaIndex>1</ParaIndex>
+   <ByteNum>2</ByteNum>
+   <Scale>0.01</Scale>
+  </int_para>
+  <int_para>
+   <Name>Pack Remain Capacity</Name>
+   <UnitName>Ah</UnitName>
+   <ParaIndex>1</ParaIndex>
+   <ByteNum>2</ByteNum>
+   <Scale>0.01</Scale>
+  </int_para>
+  <int_para>
+   <Name>Remain Alarm Capacity</Name>
+   <UnitName>%</UnitName>
+   <ParaIndex>1</ParaIndex>
+   <ByteNum>1</ByteNum>
+   <Scale>1</Scale>
+  </int_para>
+  <int_para>
+   <Name>CHG Recover SOC</Name>
+   <UnitName>%</UnitName>
+   <ParaIndex>1</ParaIndex>
+   <ByteNum>1</ByteNum>
+   <Scale>1</Scale>
+  </int_para>
+  <int_para>
+   <Name>Balance Start Volt Diff</Name>
+   <UnitName>V</UnitName>
+   <ParaIndex>1</ParaIndex>
+   <ByteNum>1</ByteNum>
+   <Scale>0.001</Scale>
+  </int_para>
+  <int_para>
+   <Name>Balance Stop Volt Diff</Name>
+   <UnitName>V</UnitName>
+   <ParaIndex>1</ParaIndex>
+   <ByteNum>1</ByteNum>
+   <Scale>0.001</Scale>
+  </int_para>
+  <int_para>
+   <Name>Balance Start Volt</Name>
+   <UnitName>V</UnitName>
+   <ParaIndex>1</ParaIndex>
+   <ByteNum>2</ByteNum>
+   <Scale>0.001</Scale>
+  </int_para>
+  <int_para>
+   <Name>Balance Hightemp Stop</Name>
+   <UnitName>℃</UnitName>
+   <ParaIndex>1</ParaIndex>
+   <ByteNum>2</ByteNum>
+   <Scale>0.1</Scale>
+  </int_para>
+  <int_para>
+   <Name>Balance Lowtemp Stop</Name>
+   <UnitName>℃</UnitName>
+   <ParaIndex>1</ParaIndex>
+   <ByteNum>2</ByteNum>
+   <Scale>0.1</Scale>
+  </int_para>
+  <int_para>
+   <Name>Temp Sensor number</Name>
+   <UnitName>PC</UnitName>
+   <ParaIndex>1</ParaIndex>
+   <ByteNum>1</ByteNum>
+   <Scale>1</Scale>
+  </int_para>
+  <int_para>
+   <Name>Pack Full CHG Volt</Name>
+   <UnitName>V</UnitName>
+   <ParaIndex>1</ParaIndex>
+   <ByteNum>2</ByteNum>
+   <Scale>0.01</Scale>
+  </int_para>
+  <int_para>
+   <Name>Volt Enable Byte H</Name>
+   <UnitName>bool</UnitName>
+   <ValueHex>Hex</ValueHex>
+   <ParaIndex>1</ParaIndex>
+   <ByteNum>1</ByteNum>
+   <Scale></Scale>
+  </int_para>
+  <int_para>
+   <Name>Volt Enable Byte L</Name>
+   <UnitName>bool</UnitName>
+   <ValueHex>Hex</ValueHex>
+   <ParaIndex>1</ParaIndex>
+   <ByteNum>1</ByteNum>
+   <Scale>1</Scale>
+  </int_para>
+  <int_para>
+   <Name>Temp Enable Byte H</Name>
+   <UnitName>bool</UnitName>
+   <ValueHex>Hex</ValueHex>
+   <ParaIndex>1</ParaIndex>
+   <ByteNum>1</ByteNum>
+   <Scale>1</Scale>
+  </int_para>
+  <int_para>
+   <Name>Temp Enable Byte L</Name>
+   <UnitName>bool</UnitName>
+   <ValueHex>Hex</ValueHex>
+   <ParaIndex>1</ParaIndex>
+   <ByteNum>1</ByteNum>
+   <Scale>1</Scale>
+  </int_para>
+  <int_para>
+   <Name>Curr Enable</Name>
+   <UnitName>bool</UnitName>
+   <ValueHex>Hex</ValueHex>
+   <ParaIndex>1</ParaIndex>
+   <ByteNum>1</ByteNum>
+   <Scale>1</Scale>
+  </int_para>
+  <int_para>
+   <Name>Other Enable</Name>
+   <UnitName>bool</UnitName>
+   <ValueHex>Hex</ValueHex>
+   <ParaIndex>1</ParaIndex>
+   <ByteNum>1</ByteNum>
+   <Scale>1</Scale>
+  </int_para>
+  <int_para>
+   <Name>Balance Enable</Name>
+   <UnitName>bool</UnitName>
+   <ValueHex>Hex</ValueHex>
+   <ParaIndex>1</ParaIndex>
+   <ByteNum>1</ByteNum>
+   <Scale>1</Scale>
+  </int_para>
+  <int_para>
+   <Name>Buzzer/LCD Enable</Name>
+   <UnitName>bool</UnitName>
+   <ValueHex>Hex</ValueHex>
+   <ParaIndex>1</ParaIndex>
+   <ByteNum>1</ByteNum>
+   <Scale>1</Scale>
+  </int_para>
+  <int_para>
+   <Name>BMS Power Down Volt</Name>
+   <UnitName>V</UnitName>
+   <ParaIndex>1</ParaIndex>
+   <ByteNum>2</ByteNum>
+   <Scale>0.01</Scale>
+  </int_para>
+  <int_para>
+   <Name>CHG 2nd Overcurr Protect</Name>
+   <UnitName>A</UnitName>
+   <ParaIndex>1</ParaIndex>
+   <ByteNum>2</ByteNum>
+   <Scale>1</Scale>
+  </int_para>
+  <int_para>
+   <Name>CHG 2nd Overcurr Protect Delay</Name>
+   <UnitName>S</UnitName>
+   <ParaIndex>1</ParaIndex>
+   <ByteNum>2</ByteNum>
+   <Scale>0.01</Scale>
+  </int_para>
+  <int_para>
+   <Name>DOD SOC</Name>
+   <UnitName>%</UnitName>
+   <ParaIndex>1</ParaIndex>
+   <ByteNum>1</ByteNum>
+   <Scale>1</Scale>
+  </int_para>
+  <int_para>
+   <Name>DOD Recover SOC</Name>
+   <UnitName>%</UnitName>
+   <ParaIndex>1</ParaIndex>
+   <ByteNum>1</ByteNum>
+   <Scale>1</Scale>
+  </int_para>
+  <int_para>
+   <Name>Charging rate</Name>
+   <UnitName>C</UnitName>
+   <ParaIndex>1</ParaIndex>
+   <ByteNum>1</ByteNum>
+   <Scale>0.1</Scale>
+  </int_para>
+  <int_para>
+   <Name>Discharge rat</Name>
+   <UnitName>C</UnitName>
+   <ParaIndex>1</ParaIndex>
+   <ByteNum>1</ByteNum>
+   <Scale>0.1</Scale>
+  </int_para>
+  <int_para>
+   <Name>Learning capacity</Name>
+   <UnitName>Ah</UnitName>
+   <ParaIndex>1</ParaIndex>
+   <ByteNum>2</ByteNum>
+   <Scale>0.01</Scale>
+  </int_para>
+	</others_para_Group>
+  <!--===========================校准电压电流参数定义===========================-->
+   <adjust_para_Group>
+	 <!--=========info内容:infoGroup\infoId\infoType\infoData ========================-->
+	 <sendData_Block>
+	    <limit>011</limit>
+	    <Name>Volt/Curr Calibration Order</Name>      　　　
+	    <Type>downLoad</Type>
+	    <!--cmd 16进制命令-->
+	    <CID2>A0</CID2>
+	    <!--字节数-->
+	    <infoId>1</infoId>
+	    <infoData>value</infoData>
+	 </sendData_Block>
+	 <int_para>
+		<limit>001</limit>
+		<Name>Zero Calibration</Name>
+		<UnitName>A</UnitName>
+		<BitIndex>0</BitIndex>
+		<!--16进制 80 即十进制128-->
+		<ByteNum>2</ByteNum>
+		<Scale>0.01</Scale>
+		<Value>0.00</Value>
+	 </int_para>
+
+	 <int_para>
+	    <limit>011</limit>
+		<Name>Remain Capacity Setting</Name>
+		<UnitName>Ah</UnitName>
+		<ParaIndex>4</ParaIndex>
+		<!--16进制 80 即十进制128-->
+		<ByteNum>2</ByteNum>
+		<Scale>0.01</Scale>
+		<Value>60</Value>
+	 </int_para>
+
+	 <int_para>
+		<limit>011</limit>
+		<Name>Full CHG Capacity Setting</Name>
+		<UnitName>Ah</UnitName>
+		<ParaIndex>5</ParaIndex>
+		<!--16进制 80 即十进制128-->
+		<ByteNum>2</ByteNum>
+		<Scale>0.01</Scale>
+		<Value>100</Value>
+	 </int_para>
+
+	 <int_para>
+		<limit>011</limit>
+		<Name>Cycle Setting</Name>
+		<UnitName>Times</UnitName>
+		<ParaIndex>6</ParaIndex>
+		<!--16进制 80 即十进制128-->
+		<ByteNum>2</ByteNum>
+		<Scale>1</Scale>
+		<Value>100</Value>
+	 </int_para>
+
+	 <int_para>
+		<limit>001</limit>
+		<Name>Cumulative DISC Capacity</Name>
+		<UnitName>Ah</UnitName>
+		<ParaIndex>7</ParaIndex>
+		<!--16进制 80 即十进制128-->
+		<ByteNum>2</ByteNum>
+		<Scale>1</Scale>
+		<Value>100</Value>
+	 </int_para>
+
+ </adjust_para_Group>
+ 	<!--===========================校准其它参数定义===========================-->
+	<adjust_others_Group>
+	 <sendData_Block>
+	    <limit>001</limit>
+	    <Name>Protocol Switch</Name>  
+        <sendNums>2</sendNums>		　　　
+	    <Type>downLoad</Type>
+	    <!--cmd 16进制命令-->
+	    <CID2>A5</CID2>
+	    <!--字节数-->
+	    <infoId>1</infoId>
+	    <infoData>value</infoData>
+	 </sendData_Block>	
+	
+	 <int_para>
+		<limit>001</limit>
+	 <Name>Protocol Switch</Name>
+		<UpLoadName>Alter</UpLoadName>
+		<UnitName>M</UnitName>
+		<ParaIndex>85</ParaIndex>		
+		<BitIndex>0</BitIndex>
+		<!--16进制 80 即十进制128-->
+		<ByteNum>2</ByteNum>
+		<Scale>1</Scale>
+		<Value>0</Value>
+	 </int_para>
+
+	<sendData_Block>
+		<limit>111</limit>
+		<Name>Other Calibration Order</Name>      　　　
+		<Type>downLoad</Type>
+		<!--cmd 16进制命令-->
+		<CID2>AB</CID2>
+		<infoId>1</infoId>
+		<infoData>value</infoData>
+	</sendData_Block>
+
+	<int_para>
+		<limit>011</limit>
+        <Name>Gyro Anti-theft</Name>
+		<UpLoadName>Open</UpLoadName>
+		<UnitName>M</UnitName>
+		<ParaIndex>85</ParaIndex>
+		<!--16进制 80 即十进制128-->
+		<ByteNum>2</ByteNum>
+		<Scale>1</Scale>
+		<Value>42330</Value>
+	</int_para>
+	
+	</adjust_others_Group>
+	<!--===========================上传下载参数定义===========================-->
+	<adjust_updown_Group>
+		<!--=========info内容:infoGroup\infoType\infoData ========================-->
+		<!--=========此部分不能设置infoId，须upLoad/downLoad按顺序成队且对应一个int_para ========================-->
+		<sendData_Block>
+			<limit>111</limit>
+			<Name>BMS Time Read Order</Name>
+			<!--大于1则该部分发送协议按i+id获取-->
+			<sendNums>2</sendNums>
+			<Type>upLoad</Type>
+			<!--cmd 16进制命令-->
+			<CID2>4D</CID2>
+		</sendData_Block>
+		<sendData_Block>
+			<Name>BMS Time Download Order</Name>      　　　
+			<Type>downLoad</Type>
+			<!--cmd 16进制命令-->
+			<CID2>4E</CID2>
+			<!--若为time，则将infoData按年(2字节)月(1)日(1)时(1)分(1)秒(1)转为16进制-->
+			<infoData>time</infoData>
+		</sendData_Block>
+		<int_para>
+			<limit>111</limit>
+			<Name>BMS Time</Name>　　
+			<ParaIndex>0</ParaIndex>
+			<!--解析时若为time，则直接将info按年(2字节)月(1)日(1)时(1)分(1)秒(1)解析，且下载时读取当前时间传参数-->
+			<Type>time</Type>
+		</int_para>
+
+		<sendData_Block>
+			<Name>BMS Serial No. Read</Name>      　　　
+			<Type>upLoad</Type>
+			<!--cmd 16进制命令-->
+			<CID2>47</CID2>
+			<infoGroup>1</infoGroup>
+		</sendData_Block>
+		<sendData_Block>
+			<Name>BMS Serial No. Download</Name>
+			<Type>downLoad</Type>
+			<!--cmd 16进制命令-->
+			<CID2>49</CID2>
+			<!--10进制，字节数-->
+			<infoGroup>1</infoGroup>
+			<!--16进制命令,对应10进制82-->
+			<infoType>55</infoType>
+			<!--10进制,允许的字节数-->
+			<infoData>20</infoData>
+		</sendData_Block>
+		<int_para>
+			<limit>000</limit>
+			<Name>BMS(sn)</Name>　
+			<ParaIndex>1</ParaIndex>
+			<!--解析时若为ascii，则直接将info由16进制转为ascii-->
+			<Type>ascii</Type>
+			<!--解析时截取的是最后20个字节-->
+			<ByteNum>20</ByteNum>
+		</int_para>
+
+		<sendData_Block>
+			<Name>Pack Serial No. Read</Name>      　　　
+			<Type>upLoad</Type>
+			<!--cmd 16进制命令-->
+			<CID2>C9</CID2>
+			<infoGroup>1</infoGroup>
+		</sendData_Block>
+		<sendData_Block>
+			<Name>Pack Serial No. Download</Name>
+			<Type>downLoad</Type>
+			<!--cmd 16进制命令-->
+			<CID2>C8</CID2>
+			<infoGroup>1</infoGroup>
+			<!--若设为string则直接以字符串传，否则将字符串转为16进制传-->
+			<infoData>20</infoData>
+		</sendData_Block>
+		<int_para>
+			<limit>011</limit>
+			<Name>Pack(sn)</Name>　
+			<ParaIndex>3</ParaIndex>
+			<Type>ascii</Type>
+		</int_para>
+
+		<sendData_Block>
+			<Name>Read Anti-theft Confirmation Code</Name>      　　　
+			<Type>upLoad</Type>
+			<!--cmd 16进制命令-->
+			<CID2>AC</CID2>
+			<infoGroup>1</infoGroup>
+		</sendData_Block>
+		<sendData_Block>
+			<Name>Unlock Code Download</Name>
+			<Type>downLoad</Type>
+			<!--cmd 16进制命令-->
+			<CID2>AD</CID2>
+			<infoGroup>1</infoGroup>
+			<!--若设为string则直接以字符串传，否则将字符串转为16进制传-->
+			<infoData>32</infoData>
+		</sendData_Block>
+		<int_para>
+            <limit>011</limit>
+            <Name>PASSWORD</Name>
+			<UpLoadName>Unlock</UpLoadName>
+			<ParaIndex>3</ParaIndex>
+			<Type>ascii</Type>
+		</int_para>
+	</adjust_updown_Group>
+
+<!--===========================TUES历史告警定义============================-->
+<HistoryRecord>
+	<!--=========info内容:infoGroup\infoId\infoType\infoData ========================-->
+	<sendData_Block>
+		<Name>Obtain Historical Data</Name>      　　　
+		<Type>upLoad</Type>
+		<!--cmd 16进制命令-->
+		<CID2>68</CID2>
+		<!--字节数，与记录序号对应-->
+		<infoId>2</infoId>
+	</sendData_Block>
+    <teleMeter>
+          <Name>Record Serial No.</Name>    　
+          <ByteNum>2</ByteNum>
+          <UnitName>N</UnitName>
+          <Scale>1</Scale>
+    </teleMeter>　
+    <teleMeter>
+          <Name>Record time</Name>    　
+          <ByteNum>7</ByteNum>
+          <UnitName>N</UnitName>
+          <Scale>1</Scale>
+    </teleMeter>
+    <teleMeter>
+          <Name>Record type</Name>    　
+          <ByteNum>1</ByteNum>
+          <UnitName>N</UnitName>
+          <Scale>1</Scale>
+    </teleMeter>
+	<teleMeter>
+          <Name>SOC</Name>    　
+          <ByteNum>1</ByteNum>
+          <UnitName>%</UnitName>
+          <Scale>1</Scale>
+    </teleMeter>　
+    <teleMeter>
+          <Name>Pack_TTL_Voltage</Name>    　
+          <ByteNum>2</ByteNum>
+          <UnitName>V</UnitName>
+          <Scale>0.01</Scale>
+    </teleMeter>　
+    <teleMeter>
+          <Name>Pack TTL Curr</Name>    　
+          <ByteNum>2</ByteNum>
+          <UnitName>A</UnitName>
+          <Scale>0.01</Scale>
+    </teleMeter>　
+    <teleMeter>
+          <Name>Pack Capacity</Name>    　
+          <ByteNum>2</ByteNum>
+          <UnitName>Ah</UnitName>
+          <Scale>0.01</Scale>
+    </teleMeter>　
+    <teleMeter>
+          <Name>Pack Cell number</Name>    　
+          <ByteNum>1</ByteNum>
+          <UnitName>N</UnitName>
+          <Scale>1</Scale>
+    </teleMeter>　
+    <teleMeter>
+          <Name>Cell 01</Name>    　
+          <ByteNum>2</ByteNum>
+          <UnitName>V</UnitName>
+          <Scale>0.001</Scale>
+    </teleMeter>　
+    <teleMeter>
+          <Name>Cell 02</Name>    　
+          <ByteNum>2</ByteNum>
+          <UnitName>V</UnitName>
+          <Scale>0.001</Scale>
+    </teleMeter>　	　
+    <teleMeter>
+          <Name>Cell 03</Name>    　
+          <ByteNum>2</ByteNum>
+          <UnitName>V</UnitName>
+          <Scale>0.001</Scale>
+    </teleMeter>　
+    <teleMeter>
+          <Name>Cell 04</Name>    　
+          <ByteNum>2</ByteNum>
+          <UnitName>V</UnitName>
+          <Scale>0.001</Scale>
+    </teleMeter>
+    <teleMeter>
+          <Name>Cell 05</Name>    　
+          <ByteNum>2</ByteNum>
+          <UnitName>V</UnitName>
+          <Scale>0.001</Scale>
+    </teleMeter>　
+    <teleMeter>
+          <Name>Cell 06</Name>    　
+          <ByteNum>2</ByteNum>
+          <UnitName>V</UnitName>
+          <Scale>0.001</Scale>
+    </teleMeter>
+    <teleMeter>
+          <Name>Cell 07</Name>    　
+          <ByteNum>2</ByteNum>
+          <UnitName>V</UnitName>
+          <Scale>0.001</Scale>
+    </teleMeter>
+    <teleMeter>
+          <Name>Cell 08</Name>    　
+          <ByteNum>2</ByteNum>
+          <UnitName>V</UnitName>
+          <Scale>0.001</Scale>
+    </teleMeter>
+    <teleMeter>
+          <Name>Cell 09</Name>    　
+          <ByteNum>2</ByteNum>
+          <UnitName>V</UnitName>
+          <Scale>0.001</Scale>
+    </teleMeter>
+    <teleMeter>
+          <Name>Cell 10</Name>    　
+          <ByteNum>2</ByteNum>
+          <UnitName>V</UnitName>
+          <Scale>0.001</Scale>
+    </teleMeter>
+    <teleMeter>
+          <Name>Cell 11</Name>    　
+          <ByteNum>2</ByteNum>
+          <UnitName>V</UnitName>
+          <Scale>0.001</Scale>
+    </teleMeter>
+    <teleMeter>
+          <Name>Cell 12</Name>    　
+          <ByteNum>2</ByteNum>
+          <UnitName>V</UnitName>
+          <Scale>0.001</Scale>
+    </teleMeter>
+    <teleMeter>
+          <Name>Cell 13</Name>    　
+          <ByteNum>2</ByteNum>
+          <UnitName>V</UnitName>
+          <Scale>0.001</Scale>
+    </teleMeter>
+    <teleMeter>
+          <Name>Cell 14</Name>    　
+          <ByteNum>2</ByteNum>
+          <UnitName>V</UnitName>
+          <Scale>0.001</Scale>
+    </teleMeter>
+    <teleMeter>
+          <Name>Cell 15</Name>    　
+          <ByteNum>2</ByteNum>
+          <UnitName>V</UnitName>
+          <Scale>0.001</Scale>
+    </teleMeter>
+    <teleMeter>
+          <Name>Cell 16</Name>    　
+          <ByteNum>2</ByteNum>
+          <UnitName>V</UnitName>
+          <Scale>0.001</Scale>
+    </teleMeter>
+    <teleMeter>
+          <Name>Temp Sensor number</Name>    　
+          <ByteNum>1</ByteNum>
+          <UnitName>N</UnitName>
+          <Scale>1</Scale>
+    </teleMeter>
+	<teleMeter>
+          <Name>Pack Temp 1</Name>    　
+          <ByteNum>1</ByteNum>
+          <UnitName>℃</UnitName>
+          <Scale>1</Scale>
+    </teleMeter>
+	<teleMeter>
+          <Name>Pack Temp 2</Name>    　
+          <ByteNum>1</ByteNum>
+          <UnitName>℃</UnitName>
+          <Scale>1</Scale>
+    </teleMeter>
+	<teleMeter>
+          <Name>Pack Temp 3</Name>    　
+          <ByteNum>1</ByteNum>
+          <UnitName>℃</UnitName>
+          <Scale>1</Scale>
+    </teleMeter>
+	<teleMeter>
+          <Name>Pack Temp 4</Name>    　
+          <ByteNum>1</ByteNum>
+          <UnitName>℃</UnitName>
+          <Scale>1</Scale>
+    </teleMeter>
+	<teleMeter>
+          <Name>Ambient Temp</Name>    　
+          <ByteNum>1</ByteNum>
+          <UnitName>℃</UnitName>
+          <Scale>1</Scale>
+    </teleMeter>
+	<teleMeter>
+          <Name>MOS Temp</Name>    　
+          <ByteNum>1</ByteNum>
+          <UnitName>℃</UnitName>
+          <Scale>1</Scale>
+    </teleMeter>　　　　　　　　　　　　　
+</HistoryRecord>
+<HistoryRecordEvent>
+   <event>
+      <Name>Timing Record</Name>
+	  <value>0</value>
+   </event>
+   <event>
+      <Name>Power On</Name>
+	  <value>1</value>
+   </event>
+   <event>
+      <Name>Sleep</Name>
+	  <value>2</value>
+   </event>
+   <event>
+      <Name>CHG Start</Name>
+	  <value>3</value>
+   </event>
+   <event>
+      <Name>CHG Stop</Name>
+	  <value>4</value>
+   </event>
+   <event>
+      <Name>DISC Start</Name>
+	  <value>5</value>
+   </event>
+   <event>
+      <Name>DISC Stop</Name>
+	  <value>6</value>
+   </event>
+   <event>
+      <Name>Volt Sensor Failure</Name>
+	  <value>7</value>
+   </event>
+   <event>
+      <Name>Curr Sensor Failure</Name>
+	  <value>8</value>
+   </event>
+   <event>
+      <Name>Temp Sensor Failure</Name>
+	  <value>9</value>
+   </event>
+   <event>
+      <Name>MOS Failure</Name>
+	  <value>10</value>
+   </event>
+   <event>
+      <Name>Battery Failure</Name>
+	  <value>11</value>
+   </event>
+   <event>
+      <Name>CHG Lowtemp Protect</Name>
+	  <value>12</value>
+   </event>
+   <event>
+      <Name>CHG Lowtemp Protect Recover</Name>
+	  <value>13</value>
+   </event>
+   <event>
+      <Name>CHG Hightemp Protect</Name>
+	  <value>14</value>
+   </event>
+   <event>
+      <Name>CHG Hightemp Protect Recover</Name>
+	  <value>15</value>
+   </event>
+   <event>
+      <Name>DISC Lowtemp Protect</Name>
+	  <value>16</value>
+   </event>
+   <event>
+      <Name>DISC Lowtemp Protect Recover</Name>
+	  <value>17</value>
+   </event>
+   <event>
+      <Name>DISC Hightemp Protect</Name>
+	  <value>18</value>
+   </event>
+   <event>
+      <Name>DISC Hightemp Protect Recover</Name>
+	  <value>19</value>
+   </event>
+   <event>
+      <Name>MOS Hightemp Protect</Name>
+	  <value>20</value>
+   </event>
+   <event>
+      <Name>MOS Hightemp Protect Recover</Name>
+	  <value>21</value>
+   </event>
+   <event>
+      <Name>Ambient Lowtemp Protect</Name>
+	  <value>22</value>
+   </event>
+   <event>
+      <Name>Ambient Lowtemp Protect Recover</Name>
+	  <value>23</value>
+   </event>
+   <event>
+      <Name>Ambient Hightemp Protect</Name>
+	  <value>24</value>
+   </event>
+   <event>
+      <Name>Ambient Hightemp Protect Recover</Name>
+	  <value>25</value>
+   </event>
+   <event>
+      <Name>Cell Undervolt Protect</Name>
+	  <value>26</value>
+   </event>
+   <event>
+      <Name>Cell Undervolt Protect Recover</Name>
+	  <value>27</value>
+   </event>
+   <event>
+      <Name>Cell Overvolt Protect</Name>
+	  <value>28</value>
+   </event>
+   <event>
+      <Name>Cell Overvolt Protect Recover</Name>
+	  <value>29</value>
+   </event>
+   <event>
+      <Name>Pack Undervolt Protect</Name>
+	  <value>30</value>
+   </event>
+   <event>
+      <Name>Pack Undervolt Protect Recover</Name>
+	  <value>31</value>
+   </event>
+   <event>
+      <Name>Pack Overvolt Protect</Name>
+	  <value>32</value>
+   </event>
+   <event>
+      <Name>Pack Overvolt Protect Recover</Name>
+	  <value>33</value>
+   </event>
+   <event>
+      <Name>CHG Overcurr Protect</Name>
+	  <value>34</value>
+   </event>
+   <event>
+      <Name>CHG Overcurr Protect Recover</Name>
+	  <value>35</value>
+   </event>
+   <event>
+      <Name>DISC 1st Overcurr Protect</Name>
+	  <value>36</value>
+   </event>
+   <event>
+      <Name>DISC 2nd Overcurr Protect</Name>
+	  <value>37</value>
+   </event>
+   <event>
+      <Name>DISC Overcurr Protect Recover</Name>
+	  <value>38</value>
+   </event>
+   <event>
+      <Name>Short Circuit Protect</Name>
+	  <value>39</value>
+   </event>
+   <event>
+      <Name>Short Circuit Protect Recover</Name>
+	  <value>40</value>
+   </event>
+   <event>
+      <Name>Fuse Open</Name>
+	  <value>41</value>
+   </event>
+   <event>
+      <Name>Reverse Conn Protect</Name>
+	  <value>42</value>
+   </event>
+   <event>
+      <Name>Theft Alarm</Name>
+	  <value>43</value>
+   </event>
+   <event>
+      <Name>Theft Alarm Recover</Name>
+	  <value>44</value>
+   </event>
+   <event>
+      <Name>Power Down</Name>
+	  <value>45</value>
+   </event>
+   <event>
+		<Name>Battery Failure Recover</Name>
+	  <value>46</value>
+   </event>
+   <event>
+	   <Name>Temp Diff Protect</Name>
+	  <value>47</value>
+   </event>      
+       <event>
+	   <Name>Temp Diff Protect Recover</Name>
+	  <value>48</value>
+   </event>     
+   <event>
+      <Name>CHG Lowtemp Alarm</Name>
+      <value>51</value>
+   </event>
+   <event>
+      <Name>CHG Lowtemp Alarm Recover</Name>
+      <value>52</value>
+   </event>
+   <event>
+      <Name>CHG Hightemp Alarm</Name>
+      <value>53</value>
+   </event>
+   <event>
+      <Name>CHG Hightemp Alarm Recover</Name>
+      <value>54</value>
+   </event>
+   <event>
+      <Name>DISC Lowtemp Alarm</Name>
+      <value>55</value>
+   </event>
+   <event>
+      <Name>DISC Lowtemp Alarm Recover</Name>
+      <value>56</value>
+   </event>
+   <event>
+      <Name>DISC Hightemp Alarm</Name>
+      <value>57</value>
+   </event>
+   <event>
+      <Name>DISC Hightemp Alarm Recover</Name>
+      <value>58</value>
+   </event>
+   <event>
+      <Name>MOS Hightemp Alarm</Name>
+      <value>59</value>
+   </event>
+   <event>
+      <Name>MOS Hightemp Alarm Recover</Name>
+      <value>60</value>
+   </event>
+   <event>
+      <Name>Ambient Lowtemp Alarm</Name>
+      <value>61</value>
+   </event>
+   <event>
+      <Name>Ambient Lowtemp Alarm Recover</Name>
+      <value>62</value>
+   </event>
+   <event>
+      <Name>Ambient Hightemp Alarm</Name>
+      <value>63</value>
+   </event>
+   <event>
+      <Name>Ambient Hightemp Alarm Recover</Name>
+      <value>64</value>
+   </event>
+   <event>
+      <Name>Cell Undervolt Alarm</Name>
+      <value>65</value>
+   </event>
+   <event>
+      <Name>Cell Undervolt Alarm Recover</Name>
+      <value>66</value>
+   </event>
+   <event>
+      <Name>Cell Overvolt Alarm</Name>
+      <value>67</value>
+   </event>
+   <event>
+      <Name>Cell Overvolt Alarm Recover</Name>
+      <value>68</value>
+   </event>
+   <event>
+      <Name>Pack Undervolt Alarm</Name>
+      <value>69</value>
+   </event>
+   <event>
+      <Name>Pack Undervolt Alarm Recover</Name>
+      <value>70</value>
+   </event>
+   <event>
+      <Name>Pack Overvolt Alarm</Name>
+      <value>71</value>
+   </event>
+   <event>
+      <Name>Pack Overvolt Alarm Recover</Name>
+      <value>72</value>
+   </event>
+   <event>
+      <Name>CHG Overcurr Alarm</Name>
+      <value>73</value>
+   </event>
+   <event>
+      <Name>CHG Overcurr Alarm Recover</Name>
+      <value>74</value>
+   </event>
+   <event>
+      <Name>DISC Overcurr Alarm</Name>
+      <value>75</value>
+   </event>
+   <event>
+      <Name>DISC Overcurr Alarm Recover</Name>
+      <value>76</value>
+   </event>
+</HistoryRecordEvent>
+<!--=============设置历史记录起始时间 定义===========================-->
+  <HistoryRecord_StartTime>
+	<sendData_Block>
+		<limit>011</limit>
+		<Name>Set History Start Time</Name>      　　　
+		<Type>downLoad</Type>
+		<!--cmd 16进制命令-->
+		<CID2>65</CID2>
+		<infoData>time</infoData>
+	</sendData_Block>
+  </HistoryRecord_StartTime>
+  <HistoryRecord_EndTime>
+	<sendData_Block>
+		<limit>011</limit>
+		<Name>Set History End Time</Name>      　　　
+		<Type>downLoad</Type>             
+		<!--cmd 16进制命令-->
+		<CID2>66</CID2>
+		<!--字节数-->
+		<infoData>time</infoData>
+	</sendData_Block>
+  </HistoryRecord_EndTime>
+  <HistoryRecord_IntervalTime>
+	<sendData_Block>
+		<limit>011</limit>
+		<Name>Set History Interval</Name>      　　　
+		<Type>downLoad</Type>            
+		<!--cmd 16进制命令-->
+		<CID2>67</CID2>
+		<!--字节数-->
+		<infoId>1</infoId>
+	</sendData_Block>
+  </HistoryRecord_IntervalTime>
+  <HistoryRecordDelete>
+	<sendData_Block>
+		<limit>001</limit>
+		<Name>Delete History</Name>      　　　
+		<Type>downLoad</Type>           
+		<!--cmd 16进制命令-->
+		<CID2>69</CID2>
+	</sendData_Block>
+  </HistoryRecordDelete>
+  <!--=========================历史维护记录定义============================-->
+  <maintainHistory>
+
+  </maintainHistory>
+
+</protocolConfig>
